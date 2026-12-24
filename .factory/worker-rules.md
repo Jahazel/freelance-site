@@ -4,7 +4,7 @@
 - Tests are Playwright tests on the built site. `npm test` must build or serve the site itself, end when the tests end, and leave port 4173 free.
 - The project has no Playwright until issue #4 adds it. After you add it, run `npx playwright install --with-deps chromium` once; later runs get the browser from setup.
 - The project has no `verify` skill. Do not create one and do not block for it. Prove a visible change with the Playwright tests and with screenshots of the built site, and copy those screenshots to the outbox as the factory prompt says.
-- Never remove or skip a check in `.factory/`. When an issue needs a change there, list it under `Decisions to confirm` and open a draft PR.
+- Never remove, skip, or weaken a check in `.factory/`. List any change there under `Decisions to confirm` and open a draft PR.
 - Read `DESIGN.md` before you change a screen. The site never imports from `prototypes/`.
 - Use only the text in the approved prototype. Never invent testimonials, results, or clients.
 - Merge conflict deny list: none. Resolve a conflict in any file as the factory prompt says.
