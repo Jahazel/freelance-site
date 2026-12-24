@@ -76,7 +76,7 @@ A small business owner got an email from Jahazel and wants to know: is this a re
 - Do not invent testimonials, results, or clients.
 - No DrillMap business numbers or testimonial without the partner's approval.
 - Use only DrillMap pictures from a test account, never a real student's data. The current picture is a crop of the owner's screenshot from 2026-12-22, because DrillMap's home page still shows the older design.
-- The Activity numbers come from the owner's public GitHub calendar. The prototype holds a copy from 2026-12-23. The live site needs a way to refresh them.
+- The Activity numbers come from the owner's public GitHub calendar. The site holds a copy from 2026-12-23, in `src/activity/github.json`. The live site needs a way to refresh them.
 - The intro says the owner studied computer science at Pomona College and graduated in 2025. The owner gave these facts on 2026-12-23.
 - The Pomona College link has a graduation cap in the college's blue, `#0057b8`, because the college seal is a blur at 14 px.
 - Use an owner's words. No technology list, prices, or promised results.
@@ -86,7 +86,7 @@ A small business owner got an email from Jahazel and wants to know: is this a re
 
 No library. The site has links, one copy button, a back button, and pictures. None is hard to build by hand. The browser's own View Transitions feature moves the title between the two pages. Browsers without it change the page with a fade only.
 
-The project page needs its own web address, so a visitor can share it and the browser's Back button works. The prototype does not have this yet.
+The project page needs its own web address, so a visitor can share it and the browser's Back button works. Each project page is its own HTML file, such as `drillmap.html` for `/drillmap`, so a shared link shows its title and description.
 
 ## Out of scope
 
@@ -96,7 +96,7 @@ The project page needs its own web address, so a visitor can share it and the br
 
 ## Open questions
 
-These do not block the design. The prototype uses marked placeholders.
+These do not block the design. The site uses marked placeholders.
 
 1. Which contact email address?
 2. Which domain name?

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { GAP } from '../src/activity/stage'
+import { ALLOWED, differs, expectNothingCut, openLike, WIDTHS } from './support'
 
 type Day = [date: string, count: number, level: number]
 const weeks: Day[][] = JSON.parse(readFileSync(new URL('../src/activity/github.json', import.meta.url), 'utf8'))
@@ -8,7 +9,6 @@ const sum = (list: Day[][]) => list.flat().reduce((total, [, count]) => total + 
 const label = ([date, count]: Day) =>
   `${count.toLocaleString('en-US')} ${count === 1 ? 'contribution' : 'contributions'} on ${new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`
 
-const SIZES = { desktop: 1440, tablet: 768, phone: 390 } as const
 const PHONE_WEEKS = 26
 /** The words, the sections, and then the squares filling with color, which ends 2.2 s after load. */
 const LOAD_MOTION_MS = 2500
@@ -59,7 +59,6 @@ test.describe('text and links', () => {
       'X (Twitter)': 'https://x.com/jahazel16',
       GitHub: 'https://github.com/Jahazel',
       LinkedIn: 'https://www.linkedin.com/in/jahazel-sanchez-6b402a201/',
-      DrillMap: 'https://drillmap.xyz',
     }
     for (const [name, href] of Object.entries(outside)) {
       const link = page.getByRole('link', { name, exact: true })
@@ -69,20 +68,18 @@ test.describe('text and links', () => {
     const email = page.getByRole('link', { name: 'hello@example.com' })
     await expect(email).toHaveAttribute('href', 'mailto:hello@example.com')
     await expect(email).not.toHaveAttribute('target', /.*/)
-    await expect(page.getByRole('link')).toHaveCount(Object.keys(outside).length + 1)
+    const drillmap = page.getByRole('link', { name: 'DrillMap', exact: true })
+    await expect(drillmap).toHaveAttribute('href', '/drillmap')
+    await expect(drillmap).not.toHaveAttribute('target', /.*/)
+    await expect(page.getByRole('link')).toHaveCount(Object.keys(outside).length + 2)
   })
 
-  test('the DrillMap name opens drillmap.xyz in a new tab, also while the page is still appearing', async ({
-    page,
-    context,
-  }) => {
-    await context.route('https://drillmap.xyz/**', (route) => route.fulfill({ body: 'DrillMap' }))
+  test('the DrillMap name opens its page, also while the home page is still appearing', async ({ page }) => {
     await page.goto('/')
-    const opened = context.waitForEvent('page')
     await page.getByRole('link', { name: 'DrillMap' }).click({ force: true })
-    expect((await opened).url()).toBe('https://drillmap.xyz/')
-    expect(page.url()).toMatch(/\/$/)
     expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0)
+    await expect(page).toHaveURL(/\/drillmap$/)
+    await expect(page.getByRole('heading', { name: 'DrillMap', level: 1 })).toBeVisible()
   })
 })
 
@@ -237,23 +234,6 @@ test.describe('motion', () => {
 })
 
 test.describe('layout', () => {
-  async function expectNothingCut(page: Page) {
-    const problems = await page.evaluate(() => {
-      const width = document.documentElement.clientWidth
-      const found: string[] = []
-      if (document.documentElement.scrollWidth > width) found.push(`page scrolls to ${document.documentElement.scrollWidth}px`)
-      for (const element of document.querySelectorAll<HTMLElement>('main *')) {
-        const box = element.getBoundingClientRect()
-        if (box.width === 0 || element.closest('[aria-hidden="true"], canvas, .sr-only')) continue
-        if (box.left < 0 || box.right > width + 0.5) found.push(`${element.tagName} "${element.textContent?.slice(0, 30)}"`)
-        if (element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== 'visible')
-          found.push(`${element.tagName} is cut off`)
-      }
-      return found
-    })
-    expect(problems).toEqual([])
-  }
-
   for (const path of ['/', '/tests/worst/']) {
     for (const width of [320, 390, 768, 1440, 2560]) {
       test(`nothing is cut off or scrolls sideways at ${width}px on ${path}`, async ({ page }) => {
@@ -316,61 +296,18 @@ test.describe('layout', () => {
 })
 
 test.describe('approved screenshots', () => {
-  // Both images are shrunk to 12 px blocks, so text hinting, which differs between machines, mostly
-  // averages out. Moving every section down by 8 px makes at least 2.3 times the allowed share differ.
-  const BLOCK = 12
-  const allowed = { desktop: 0.03, tablet: 0.045, mobile: 0.11 }
   const heights = { desktop: 900, tablet: 1024, mobile: 844 }
-  const widths = { desktop: SIZES.desktop, tablet: SIZES.tablet, mobile: SIZES.phone }
 
   for (const scheme of ['dark', 'light'] as const) {
     for (const name of ['desktop', 'tablet', 'mobile'] as const) {
-      test(`home in ${scheme} mode at ${widths[name]}px matches the design`, async ({ browser }, info) => {
-        const design = readFileSync(new URL(`../docs/design/portfolio/${scheme}/home-${name}.png`, import.meta.url))
-        // The design PNGs were saved at 1.5 times the CSS size.
-        const scale = design.readUInt32BE(16) / widths[name]
-        const context = await browser.newContext({
-          viewport: { width: widths[name], height: heights[name] },
-          deviceScaleFactor: scale,
-          isMobile: name === 'mobile',
-          hasTouch: name === 'mobile',
-        })
-        if (scheme === 'light') await context.addInitScript(() => localStorage.setItem('theme', 'light'))
-        const page = await context.newPage()
+      test(`home in ${scheme} mode at ${WIDTHS[name]}px matches the design`, async ({ browser }, info) => {
+        const page = await openLike(browser, scheme, name, heights[name])
         await page.goto('/')
         await page.waitForTimeout(LOAD_MOTION_MS)
-        const mine = await page.screenshot({ path: info.outputPath(`home-${scheme}-${name}.png`) })
-        const different = await page.evaluate(
-          async ([a, b, block]) => {
-            const load = async (data: string) => {
-              const image = new Image()
-              image.src = `data:image/png;base64,${data}`
-              await image.decode()
-              return image
-            }
-            const [first, second] = [await load(a), await load(b)]
-            if (first.width !== second.width || first.height !== second.height) return 1
-            const [width, height] = [Math.round(first.width / block), Math.round(first.height / block)]
-            const canvas = new OffscreenCanvas(width, height)
-            const context = canvas.getContext('2d')!
-            context.imageSmoothingQuality = 'high'
-            const pixels = (image: HTMLImageElement) => {
-              context.clearRect(0, 0, width, height)
-              context.drawImage(image, 0, 0, width, height)
-              return context.getImageData(0, 0, width, height).data
-            }
-            const [x, y] = [pixels(first), pixels(second)]
-            let off = 0
-            for (let at = 0; at < x.length; at += 4) {
-              const distance = Math.abs(x[at] - y[at]) + Math.abs(x[at + 1] - y[at + 1]) + Math.abs(x[at + 2] - y[at + 2])
-              if (distance > 24) off++
-            }
-            return off / (x.length / 4)
-          },
-          [design.toString('base64'), mine.toString('base64'), BLOCK] as const,
+        expect(await differs(page, `${scheme}/home-${name}`, info.outputPath(`home-${scheme}-${name}.png`))).toBeLessThan(
+          ALLOWED[name],
         )
-        await context.close()
-        expect(different).toBeLessThan(allowed[name])
+        await page.context().close()
       })
     }
   }

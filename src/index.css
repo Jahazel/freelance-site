@@ -27,8 +27,12 @@
   --color-paper: #0e0e0e;
   --color-ink: #ffffff;
   --color-quiet: #7d7d7d;
+  --color-raised: #1b1b1b;
   --color-line: #222222;
   --color-underline: #606060;
+  --color-ring: #3a3a3a;
+  --color-pill: #161616;
+  --color-shade: #00000066;
   --color-level-0: #1b1b1b;
   --color-level-1: #14354e;
   --color-level-2: #206694;
@@ -36,6 +40,7 @@
   --color-level-4: #c2e5ff;
   --container-text: 33.75rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-rise: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-glide: cubic-bezier(0.45, 0, 0.15, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -67,15 +72,27 @@
     background: linear-gradient(var(--color-underline) 0 0) 100% calc(100% - 2px) / 100% 1px no-repeat;
     transition: background-size 280ms var(--ease-in-out);
   }
+  .link-arrow {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 200ms var(--ease-out);
+  }
   .link:active .link-text {
     background-size: 0 1px;
+  }
+  .link:active .link-arrow {
+    clip-path: inset(0);
   }
   @media (hover: hover) and (pointer: fine) {
     .link:hover .link-text {
       background-size: 0 1px;
     }
+    .link:hover .link-arrow {
+      clip-path: inset(0);
+      transition-delay: 180ms;
+    }
   }
-  .link-text {
+  .link-text,
+  .link-arrow {
     @variant still {
       transition: none;
     }
@@ -105,5 +122,37 @@
 @media (prefers-reduced-motion: reduce) {
   .enter {
     animation: enter-fade 300ms ease backwards;
+  }
+}
+
+/*
+ * The browser ignores clicks on anything in a view transition, so the new page stays out of it and
+ * fades in by itself.
+ */
+:root {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(project-title),
+::view-transition-group(project-date) {
+  animation-duration: 650ms;
+  animation-timing-function: var(--ease-glide);
+}
+::view-transition-old(project-title),
+::view-transition-old(project-date) {
+  display: none;
+}
+::view-transition-new(project-title),
+::view-transition-new(project-date) {
+  animation: none;
+}
+::view-transition-old(project-page) {
+  animation: page-out 320ms ease both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
   }
 }
