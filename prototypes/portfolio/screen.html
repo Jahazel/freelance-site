@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <style>
+      /* The right background before anything loads, so the page never flashes. */
+      @layer first {
+        html { background: #0e0e0e; }
+        html[data-theme='light'] { background: #fcfcfc; }
+      }
+    </style>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="preload" href="./fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="data:," />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#fcfcfc'
+        }
+      } catch {}
+    </script>
+    <title>Jahazel Sanchez, web developer</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./screen.tsx"></script>
+  </body>
+</html>

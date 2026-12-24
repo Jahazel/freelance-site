@@ -1,0 +1,31 @@
+/*
+ * How the home page appears when it loads. The intro arrives word by word, at reading pace. The rest
+ * follows as one piece, with an empty year that then fills with color (see `fill` in `stage.ts`).
+ * It never blocks a click. With `backwards`, nothing of it stays when the motion ends.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .enter [data-word] {
+    animation: enter-fade 500ms ease calc(var(--word) * 28ms) backwards;
+  }
+  .enter section {
+    animation: enter-fade 800ms ease 650ms backwards;
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* With reduced motion, the page is one short fade. */
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: enter-fade 300ms ease backwards;
+  }
+}
+[data-rm='1'] .enter :is([data-word], section) {
+  animation: none;
+}
+[data-rm='1'] .enter {
+  animation: enter-fade 300ms ease backwards;
+}
