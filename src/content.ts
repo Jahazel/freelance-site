@@ -24,7 +24,7 @@ export type Profile = { site: 'X (Twitter)' | 'GitHub' | 'LinkedIn'; url: string
 export type Content = { email: string; profiles: Profile[]; projects: Project[] }
 
 export const CONTENT: Content = {
-  email: 'hello@example.com',
+  email: 'jahazelsanchez1@gmail.com',
   profiles: [
     { site: 'X (Twitter)', url: 'https://x.com/jahazel16' },
     { site: 'GitHub', url: 'https://github.com/Jahazel' },
