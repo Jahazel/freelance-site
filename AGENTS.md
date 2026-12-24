@@ -8,6 +8,10 @@
 - This project's files remain authoritative for its current code and behavior. Do not
   copy wiki content into this project.
 
+## Design
+
+Before building or changing UI, read [DESIGN.md](DESIGN.md).
+
 ## Agent skills
 
 ### Issue tracker
