@@ -306,29 +306,92 @@ test.describe('layout', () => {
 
   test('keyboard focus shows a clear outline', async ({ page }) => {
     await page.goto('/')
+    const first = page.getByRole('link', { name: 'Pomona College' })
+    await expect(first).toBeVisible()
     await page.keyboard.press('Tab')
-    const outline = await page.evaluate(() => {
-      const style = getComputedStyle(document.activeElement!)
-      return `${style.outlineStyle} ${style.outlineWidth}`
-    })
-    expect(outline).toBe('solid 2px')
+    await expect(first).toBeFocused()
+    await expect(first).toHaveCSS('outline-style', 'solid')
+    await expect(first).toHaveCSS('outline-width', '2px')
   })
 })
 
-test.describe('screenshots', () => {
+test.describe('approved screenshots', () => {
+  // Both images are shrunk to 12 px blocks, so text hinting, which differs between machines, mostly
+  // averages out. Moving every section down by 8 px makes at least 2.3 times the allowed share differ.
+  const BLOCK = 12
+  const allowed = { desktop: 0.03, tablet: 0.045, mobile: 0.11 }
+  const heights = { desktop: 900, tablet: 1024, mobile: 844 }
+  const widths = { desktop: SIZES.desktop, tablet: SIZES.tablet, mobile: SIZES.phone }
+
   for (const scheme of ['dark', 'light'] as const) {
-    for (const [name, width] of Object.entries(SIZES)) {
-      test(`home in ${scheme} mode at ${width}px`, async ({ page }, info) => {
-        await page.setViewportSize({ width, height: name === 'desktop' ? 900 : name === 'tablet' ? 1024 : 844 })
+    for (const name of ['desktop', 'tablet', 'mobile'] as const) {
+      test(`home in ${scheme} mode at ${widths[name]}px matches the design`, async ({ browser }, info) => {
+        const design = readFileSync(new URL(`../docs/design/portfolio/${scheme}/home-${name}.png`, import.meta.url))
+        // The design PNGs were saved at 1.5 times the CSS size.
+        const scale = design.readUInt32BE(16) / widths[name]
+        const context = await browser.newContext({
+          viewport: { width: widths[name], height: heights[name] },
+          deviceScaleFactor: scale,
+          isMobile: name === 'mobile',
+          hasTouch: name === 'mobile',
+        })
+        if (scheme === 'light') await context.addInitScript(() => localStorage.setItem('theme', 'light'))
+        const page = await context.newPage()
         await page.goto('/')
-        if (scheme === 'light') {
-          await page.getByRole('button', { name: 'Switch to light mode' }).click()
-          await page.reload()
-        }
         await page.waitForTimeout(LOAD_MOTION_MS)
-        await page.screenshot({ path: info.outputPath(`home-${scheme}-${name}.png`) })
+        const mine = await page.screenshot({ path: info.outputPath(`home-${scheme}-${name}.png`) })
+        const different = await page.evaluate(
+          async ([a, b, block]) => {
+            const load = async (data: string) => {
+              const image = new Image()
+              image.src = `data:image/png;base64,${data}`
+              await image.decode()
+              return image
+            }
+            const [first, second] = [await load(a), await load(b)]
+            if (first.width !== second.width || first.height !== second.height) return 1
+            const [width, height] = [Math.round(first.width / block), Math.round(first.height / block)]
+            const canvas = new OffscreenCanvas(width, height)
+            const context = canvas.getContext('2d')!
+            context.imageSmoothingQuality = 'high'
+            const pixels = (image: HTMLImageElement) => {
+              context.clearRect(0, 0, width, height)
+              context.drawImage(image, 0, 0, width, height)
+              return context.getImageData(0, 0, width, height).data
+            }
+            const [x, y] = [pixels(first), pixels(second)]
+            let off = 0
+            for (let at = 0; at < x.length; at += 4) {
+              const distance = Math.abs(x[at] - y[at]) + Math.abs(x[at + 1] - y[at + 1]) + Math.abs(x[at + 2] - y[at + 2])
+              if (distance > 24) off++
+            }
+            return off / (x.length / 4)
+          },
+          [design.toString('base64'), mine.toString('base64'), BLOCK] as const,
+        )
+        await context.close()
+        expect(different).toBeLessThan(allowed[name])
       })
     }
+  }
+})
+
+test.describe('colors', () => {
+  for (const [scheme, colors] of [
+    ['dark', { paper: 'rgb(14, 14, 14)', ink: 'rgb(255, 255, 255)', quiet: 'rgb(125, 125, 125)', line: 'rgb(34, 34, 34)' }],
+    ['light', { paper: 'rgb(252, 252, 252)', ink: 'rgb(17, 17, 17)', quiet: 'rgb(111, 111, 111)', line: 'rgb(228, 228, 228)' }],
+  ] as const) {
+    test(`${scheme} mode uses the colors in DESIGN.md`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      if (scheme === 'light') await page.addInitScript(() => localStorage.setItem('theme', 'light'))
+      await page.goto('/')
+      const style = (selector: string, property: 'color' | 'backgroundColor' | 'borderTopColor') =>
+        page.locator(selector).first().evaluate((element, name) => getComputedStyle(element)[name], property)
+      expect(await style('html', 'backgroundColor')).toBe(colors.paper)
+      expect(await style('h1', 'color')).toBe(colors.ink)
+      expect(await style('section h2', 'color')).toBe(colors.quiet)
+      expect(await style('section', 'borderTopColor')).toBe(colors.line)
+    })
   }
 })
 
