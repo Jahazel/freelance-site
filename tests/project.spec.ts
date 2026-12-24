@@ -326,7 +326,9 @@ test.describe('approved screenshots', () => {
           }
           const file = `${scheme}/${state}-${size}`
           const shot = info.outputPath(`${state}-${scheme}-${size}.png`)
-          expect(await differs(page, file, shot, { allowOneLineReflow: true })).toBeLessThan(ALLOWED[size])
+          // Only the DrillMap story wraps one line apart here. The test projects' text wraps as in the design.
+          const allowOneLineReflow = path === '/drillmap'
+          expect(await differs(page, file, shot, { allowOneLineReflow })).toBeLessThan(ALLOWED[size])
           // The pill is too small to change the share for the whole screen, so it is also compared alone. The
           // long name is left out, because its "…" falls on a different letter where text runs wider.
           if (state === 'scrolled') {
