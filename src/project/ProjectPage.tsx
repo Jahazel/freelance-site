@@ -5,10 +5,6 @@ import { Shot } from './Shot'
 
 type Props = { project: Project; onBack: () => void }
 
-/**
- * The story, then every picture in one column. The browser's own scrolling moves the page: nothing
- * snaps, and no script listens to the scroll.
- */
 export function ProjectPage({ project, onBack }: Props) {
   return (
     <article className="@container relative">

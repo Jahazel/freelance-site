@@ -1,4 +1,3 @@
-/** A title that opens another site. The arrow takes no space, so it never moves or wraps the title. */
 export function TitleLink({ href, children }: { href: string; children: string }) {
   return (
     <a className="link" href={href} target="_blank" rel="noreferrer">
