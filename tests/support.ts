@@ -23,12 +23,20 @@ export async function openLike(browser: Browser, scheme: 'dark' | 'light', size:
   return context.newPage()
 }
 
-export async function differs(page: Page, file: string, path: string, allowOneLineReflow = false) {
+type Area = { x: number; y: number; width: number; height: number }
+
+export async function differs(
+  page: Page,
+  file: string,
+  path: string,
+  { allowOneLineReflow = false, area }: { allowOneLineReflow?: boolean; area?: Area } = {},
+) {
   const mine = await page.screenshot({ path })
   const scale = await page.evaluate(() => devicePixelRatio)
   const line = allowOneLineReflow ? Math.round(TEXT_LINE_PX * scale) : 0
+  const region = area && { x: area.x * scale, y: area.y * scale, width: area.width * scale, height: area.height * scale }
   return page.evaluate(
-    async ([a, b, block, line]) => {
+    async ([a, b, block, line, region]) => {
       const load = async (data: string) => {
         const image = new Image()
         image.src = `data:image/png;base64,${data}`
@@ -37,14 +45,19 @@ export async function differs(page: Page, file: string, path: string, allowOneLi
       }
       const [first, second] = [await load(a), await load(b)]
       if (first.width !== second.width) return 1
-      const tall = Math.min(first.height, second.height - line)
-      const [width, height] = [Math.round(first.width / block), Math.round(tall / block)]
+      const { x, y, width: wide, height: tall } = region ?? {
+        x: 0,
+        y: 0,
+        width: first.width,
+        height: Math.min(first.height, second.height - line),
+      }
+      const [width, height] = [Math.round(wide / block), Math.round(tall / block)]
       const canvas = new OffscreenCanvas(width, height)
       const context = canvas.getContext('2d')!
       context.imageSmoothingQuality = 'high'
       const pixels = (image: HTMLImageElement, top: number) => {
         context.clearRect(0, 0, width, height)
-        context.drawImage(image, 0, top, image.width, tall, 0, 0, width, height)
+        context.drawImage(image, x, y + top, wide, tall, 0, 0, width, height)
         return context.getImageData(0, 0, width, height).data
       }
       const design = pixels(first, 0)
@@ -62,7 +75,7 @@ export async function differs(page: Page, file: string, path: string, allowOneLi
       }
       return off / (width * height)
     },
-    [design(file).toString('base64'), mine.toString('base64'), BLOCK, line] as const,
+    [design(file).toString('base64'), mine.toString('base64'), BLOCK, line, region] as const,
   )
 }
 

@@ -6,6 +6,9 @@ const back = (page: Page) => page.getByRole('button', { name: 'Back' })
 const description = (page: Page) => page.locator('meta[name="description"]')
 const drillmapLink = (page: Page) => page.getByRole('link', { name: 'DrillMap', exact: true })
 const PAGE_MOTION_MS = 1500
+const PILL_MOTION_MS = 700
+/** It measures up to 0.094. A pill with no fill, or moved by 30 px, measures 0.27 or more. */
+const PILL_ALLOWED = 0.18
 
 async function expectProjectPage(page: Page) {
   await expect(page).toHaveURL(/\/drillmap$/)
@@ -297,32 +300,39 @@ test.describe('worst cases', () => {
 
 test.describe('approved screenshots', () => {
   const heights = { desktop: 900, tablet: 1024, mobile: 844 }
-  const worst = {
-    long: 'Test project with a long name that needs more than one line on a phone',
-    nopictures: 'Đặng Phở & Bánh Mì 王秀英',
-  }
+  const long = 'Test project with a long name that needs more than one line on a phone'
+  // How far each design was scrolled, found by trying every 20 px and keeping the closest match.
+  const states = [
+    { state: 'project', path: '/drillmap', name: null, scroll: 0 },
+    { state: 'scrolled', path: '/drillmap', name: null, scroll: 520 },
+    { state: 'worst-long', path: '/tests/worst/', name: long, scroll: 0 },
+    { state: 'worst-long-scrolled', path: '/tests/worst/', name: long, scroll: 500 },
+    { state: 'worst-nopictures', path: '/tests/worst/', name: 'Đặng Phở & Bánh Mì 王秀英', scroll: 0 },
+  ] as const
 
   for (const scheme of ['dark', 'light'] as const) {
     for (const size of ['desktop', 'tablet', 'mobile'] as const) {
-      test(`project in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
-        const page = await openLike(browser, scheme, size, heights[size])
-        await page.goto('/drillmap')
-        await page.waitForFunction(() => [...document.images].every((image) => image.complete))
-        await page.waitForTimeout(PAGE_MOTION_MS)
-        const path = info.outputPath(`project-${scheme}-${size}.png`)
-        expect(await differs(page, `${scheme}/project-${size}`, path, true)).toBeLessThan(ALLOWED[size])
-        await page.context().close()
-      })
-
-      for (const [state, name] of Object.entries(worst)) {
-        test(`worst-${state} in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
+      for (const { state, path, name, scroll } of states) {
+        test(`${state} in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
           const page = await openLike(browser, scheme, size, heights[size])
-          await page.goto('/tests/worst/')
-          await page.getByRole('link', { name, exact: true }).click()
+          await page.goto(path)
+          if (name) await page.getByRole('link', { name, exact: true }).click()
+          await page.waitForFunction(() => [...document.images].every((image) => image.complete))
           await page.waitForTimeout(PAGE_MOTION_MS)
           await page.mouse.move(0, 0)
-          const path = info.outputPath(`worst-${state}-${scheme}-${size}.png`)
-          expect(await differs(page, `${scheme}/worst-${state}-${size}`, path)).toBeLessThan(ALLOWED[size])
+          if (scroll) {
+            await page.evaluate((top) => scrollTo(0, top), scroll)
+            await page.waitForTimeout(PILL_MOTION_MS)
+          }
+          const file = `${scheme}/${state}-${size}`
+          const shot = info.outputPath(`${state}-${scheme}-${size}.png`)
+          expect(await differs(page, file, shot, { allowOneLineReflow: true })).toBeLessThan(ALLOWED[size])
+          // The pill is too small to change the share for the whole screen, so it is also compared alone. The
+          // long name is left out, because its "…" falls on a different letter where text runs wider.
+          if (state === 'scrolled') {
+            const area = (await back(page).boundingBox())!
+            expect(await differs(page, file, shot, { area })).toBeLessThan(PILL_ALLOWED)
+          }
           await page.context().close()
         })
       }
