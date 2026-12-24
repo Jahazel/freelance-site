@@ -1,9 +1,3 @@
-/**
- * The mirror of the arrow in `TitleLink`: the same head and the same line. A ring says "this is a
- * button". At the top the ring is grey. In the pill it is hidden, because the pill is the outline,
- * and the arrow takes its full length. When you point at either one, a white ring draws itself
- * around the arrow, which gets shorter to fit inside.
- */
 export function BackArrow({ pill }: { pill: boolean }) {
   const morph = 'transition-[translate,scale] duration-600 ease-glide still:transition-none'
   return (

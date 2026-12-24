@@ -3,25 +3,21 @@ import { BackArrow } from './BackArrow'
 
 type Props = { title: string; onBack: () => void }
 
-/**
- * The project name is the way back. At the top it is plain text on the left line. Once you scroll,
- * it moves to the middle and the ring around the arrow gives way to a pill around both.
- */
 export function BackTitle({ title, onBack }: Props) {
-  const top = useRef<HTMLDivElement>(null)
+  const sentinel = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [pill, setPill] = useState(false)
 
   useEffect(() => heading.current?.focus({ preventScroll: true }), [title])
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setPill(!entry.isIntersecting))
-    observer.observe(top.current!)
+    observer.observe(sentinel.current!)
     return () => observer.disconnect()
   }, [])
 
   return (
     <>
-      <div ref={top} className="absolute -top-16 h-10 w-px sm:-top-28" />
+      <div ref={sentinel} className="absolute -top-16 h-10 w-px sm:-top-28" />
       <div className="@container pointer-events-none sticky top-[max(27px,calc(env(safe-area-inset-top)+11px))] z-10">
         <div
           className={`group/back pointer-events-auto relative flex w-fit max-w-[calc(100%-7.5rem)] @max-3xs:max-w-[calc(100%-1.25rem)] items-center gap-3 transition-[translate] duration-600 ease-glide still:transition-none ${

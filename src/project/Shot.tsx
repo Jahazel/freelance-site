@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import type { Shot as ShotData } from '../content'
 
-/** One picture on a card. The card has its full size before the picture loads, so the page never jumps. */
 export function Shot({ shot }: { shot: ShotData }) {
   const [failed, setFailed] = useState(false)
   const { wide, phone } = shot.width ?? { wide: '84%', phone: '86%' }

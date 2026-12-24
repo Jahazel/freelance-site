@@ -1,6 +1,6 @@
 # freelance-site
 
-A one-page portfolio site. It shows Jahazel Sanchez's work and makes it easy for small business owners to get in touch.
+A portfolio site. It shows Jahazel Sanchez's work and makes it easy for small business owners to get in touch.
 
 Stack: React, TypeScript, Vite, and Tailwind CSS.
 
