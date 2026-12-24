@@ -44,7 +44,7 @@ test.describe('text and links', () => {
         'More',
         'Contact',
         'Tell me what is wrong with your site, or what you want to build.',
-        'Email me at hello@example.com',
+        'Email me at jahazelsanchez1@gmail.com',
         'Copy email address',
         'Copied',
       ].join(''),
@@ -65,8 +65,8 @@ test.describe('text and links', () => {
       await expect(link).toHaveAttribute('href', href)
       await expect(link).toHaveAttribute('target', '_blank')
     }
-    const email = page.getByRole('link', { name: 'hello@example.com' })
-    await expect(email).toHaveAttribute('href', 'mailto:hello@example.com')
+    const email = page.getByRole('link', { name: 'jahazelsanchez1@gmail.com' })
+    await expect(email).toHaveAttribute('href', 'mailto:jahazelsanchez1@gmail.com')
     await expect(email).not.toHaveAttribute('target', /.*/)
     const drillmap = page.getByRole('link', { name: 'DrillMap', exact: true })
     await expect(drillmap).toHaveAttribute('href', '/drillmap')
@@ -124,7 +124,7 @@ test.describe('copy', () => {
     await page.getByRole('button', { name: 'Copy email address' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Email address copied' })).toBeAttached()
     await expect(page.getByText('Copied', { exact: true })).toHaveAttribute('data-shown', 'true')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hello@example.com')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('jahazelsanchez1@gmail.com')
     await expect(page.getByText('Copied', { exact: true })).toHaveAttribute('data-shown', 'false', { timeout: 4000 })
   })
 
@@ -134,7 +134,7 @@ test.describe('copy', () => {
     })
     await page.goto('/')
     await page.getByRole('button', { name: 'Copy email address' }).click()
-    await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('hello@example.com')
+    await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe('jahazelsanchez1@gmail.com')
     await expect(page.getByRole('status').filter({ hasText: 'Email address copied' })).toHaveCount(0)
   })
 })
