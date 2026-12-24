@@ -1,0 +1,40 @@
+/* Registered, so the colors transition. An unregistered custom property changes in one step. */
+@property --color-paper { syntax: '<color>'; inherits: true; initial-value: #0e0e0e; }
+@property --color-ink { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --color-quiet { syntax: '<color>'; inherits: true; initial-value: #7d7d7d; }
+@property --color-line { syntax: '<color>'; inherits: true; initial-value: #222222; }
+@property --color-underline { syntax: '<color>'; inherits: true; initial-value: #606060; }
+@property --color-level-0 { syntax: '<color>'; inherits: true; initial-value: #1b1b1b; }
+@property --color-level-1 { syntax: '<color>'; inherits: true; initial-value: #14354e; }
+@property --color-level-2 { syntax: '<color>'; inherits: true; initial-value: #206694; }
+@property --color-level-3 { syntax: '<color>'; inherits: true; initial-value: #48a8e8; }
+@property --color-level-4 { syntax: '<color>'; inherits: true; initial-value: #c2e5ff; }
+
+@property --phase { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+html {
+  color-scheme: dark;
+  transition-property:
+    --color-paper, --color-ink, --color-quiet, --color-line, --color-underline, --color-level-0, --color-level-1,
+    --color-level-2, --color-level-3, --color-level-4;
+  transition-duration: 450ms;
+  transition-timing-function: ease;
+}
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-paper: #fcfcfc;
+  --color-ink: #111111;
+  --color-quiet: #6f6f6f;
+  --color-line: #e4e4e4;
+  --color-underline: #a3a3a3;
+  --color-level-0: #ececec;
+  --color-level-1: #c2e5ff;
+  --color-level-2: #7cc4f2;
+  --color-level-3: #2b86c5;
+  --color-level-4: #14354e;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+}

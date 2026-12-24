@@ -25,3 +25,8 @@ dist-ssr
 
 # Proof files from .factory/smoke.sh
 .verification
+
+# Browser tests
+dist-test
+test-results
+playwright-report
