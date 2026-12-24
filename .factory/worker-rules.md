@@ -2,6 +2,9 @@
 - The checks are `npm run lint`, `npm run build` (it checks the types first), and `npm test` once that script exists. `bash .factory/smoke.sh` runs them all, then opens the built home page in Chrome. There is no pre-commit hook, so run it after your last commit.
 - `.github/workflows/checks.yml` runs the same setup and smoke scripts on each pull request. A browser test that runs under `npm test` therefore already runs on each pull request, with no change under `.github/`.
 - Tests are Playwright tests on the built site. `npm test` must build or serve the site itself, end when the tests end, and leave port 4173 free.
+- The project has no Playwright until issue #4 adds it. After you add it, run `npx playwright install --with-deps chromium` once; later runs get the browser from setup.
+- The project has no `verify` skill. Do not create one and do not block for it. Prove a visible change with the Playwright tests and with screenshots of the built site, and copy those screenshots to the outbox as the factory prompt says.
+- Never remove or skip a check in `.factory/`. When an issue needs a change there, list it under `Decisions to confirm` and open a draft PR.
 - Read `DESIGN.md` before you change a screen. The site never imports from `prototypes/`.
 - Use only the text in the approved prototype. Never invent testimonials, results, or clients.
 - Merge conflict deny list: none. Resolve a conflict in any file as the factory prompt says.
