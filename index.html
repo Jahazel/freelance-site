@@ -2,8 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jahazel Sanchez, freelance web developer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <style>
+      @layer first {
+        html { background: #0e0e0e; }
+        html[data-theme='light'] { background: #fcfcfc; }
+      }
+    </style>
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#fcfcfc'
+        }
+      } catch {}
+    </script>
+    <title>Jahazel Sanchez, web developer</title>
   </head>
   <body>
     <div id="root"></div>

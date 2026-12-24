@@ -13,3 +13,4 @@ Stack: React, TypeScript, Vite, and Tailwind CSS.
 | `npm run build` | Check the types and build into `dist/` |
 | `npm run preview` | Serve the built site |
 | `npm run lint` | Run the linter |
+| `npm test` | Build the site and run the browser tests in `tests/` |

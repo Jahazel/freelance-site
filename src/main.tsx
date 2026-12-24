@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ACTIVITY } from './activity/weeks'
+import { App } from './App'
+import { CONTENT } from './content'
 import './index.css'
-import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App content={CONTENT} weeks={ACTIVITY} />
   </StrictMode>,
 )
