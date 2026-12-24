@@ -1,0 +1,8 @@
+- The project setup ran `npm ci`. When the project has Playwright, setup also installed its Chromium. Google Chrome is installed. No server runs.
+- The checks are `npm run lint`, `npm run build` (it checks the types first), and `npm test` once that script exists. `bash .factory/smoke.sh` runs them all, then opens the built home page in Chrome. There is no pre-commit hook, so run it after your last commit.
+- `.github/workflows/checks.yml` runs the same setup and smoke scripts on each pull request. A browser test that runs under `npm test` therefore already runs on each pull request, with no change under `.github/`.
+- Tests are Playwright tests on the built site. `npm test` must build or serve the site itself, end when the tests end, and leave port 4173 free.
+- Read `DESIGN.md` before you change a screen. The site never imports from `prototypes/`.
+- Use only the text in the approved prototype. Never invent testimonials, results, or clients.
+- Merge conflict deny list: none. Resolve a conflict in any file as the factory prompt says.
+- When the issue, its spec, or `DESIGN.md` leaves a product question open, guess, list it under `Decisions to confirm`, and open a draft PR.
