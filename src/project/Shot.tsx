@@ -1,21 +1,15 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import type { Shot as ShotData } from '../content'
 
 export function Shot({ shot }: { shot: ShotData }) {
   const [failed, setFailed] = useState(false)
-  const { wide, phone } = shot.width ?? { wide: '84%', phone: '86%' }
   return (
     <figure>
-      <div
-        className={`grid aspect-square overflow-hidden rounded-2xl bg-raised sm:aspect-[1.4] ${
-          shot.corner ? 'place-items-end' : 'place-items-center'
-        }`}
-        style={{ '--wide': wide, '--phone': phone } as CSSProperties}
-      >
+      <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-raised sm:aspect-[1.4]">
         {failed ? (
           <span className="place-self-center p-6 text-center text-balance">{shot.alt}</span>
         ) : (
-          <picture className={`w-(--phone) sm:w-(--wide) ${shot.corner ? 'h-[70%] sm:h-auto' : ''}`}>
+          <picture className="w-[86%] sm:w-[84%]">
             <source media="(min-width: 640px)" srcSet={shot.wide} />
             <img
               src={shot.phone}
@@ -23,7 +17,7 @@ export function Shot({ shot }: { shot: ShotData }) {
               decoding="async"
               draggable={false}
               onError={() => setFailed(true)}
-              className={shot.corner ? 'size-full object-cover object-left-top' : 'w-full rounded-lg'}
+              className="w-full rounded-lg"
             />
           </picture>
         )}

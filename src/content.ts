@@ -1,15 +1,17 @@
-import goal from './project/images/goal.png'
-import today from './project/images/today.png'
+import home from './project/images/home.png'
+import homePhone from './project/images/home-phone.png'
+import check from './project/images/check.png'
+import checkPhone from './project/images/check-phone.png'
 import week from './project/images/week.png'
 import weekPhone from './project/images/week-phone.png'
+import progress from './project/images/progress.png'
+import progressPhone from './project/images/progress-phone.png'
 
 export type Shot = {
   wide: string
   phone: string
   alt: string
   caption: string
-  width?: { wide: string; phone: string }
-  corner?: boolean
 }
 export type Project = {
   name: string
@@ -44,24 +46,28 @@ export const CONTENT: Content = {
       ],
       shots: [
         {
+          wide: home,
+          phone: homePhone,
+          alt: "DrillMap's home page, with the headline: Your practice results, turned into next week's plan",
+          caption: 'The home page',
+        },
+        {
+          wide: check,
+          phone: checkPhone,
+          alt: 'The practice results DrillMap read from a screenshot, ready for the student to check',
+          caption: 'Checking the practice results',
+        },
+        {
           wide: week,
           phone: weekPhone,
           alt: "DrillMap's plan for the week, with today's drills to check off",
           caption: 'The plan for the week',
         },
         {
-          wide: today,
-          phone: today,
-          alt: "Today's drills, with 5 conditional reasoning questions up next",
-          caption: 'The next drill',
-          corner: true,
-        },
-        {
-          wide: goal,
-          phone: goal,
-          alt: 'A line from a score of 150 now to a goal of 167, with 14 weeks to the April LSAT',
-          caption: 'The way to the goal score',
-          width: { wide: '54%', phone: '80%' },
+          wide: progress,
+          phone: progressPhone,
+          alt: 'Past weeks, each with a bar that shows how many drills were done',
+          caption: 'Past weeks',
         },
       ],
     },

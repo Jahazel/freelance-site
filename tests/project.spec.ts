@@ -39,9 +39,10 @@ test.describe('address', () => {
         'A study app for the LSAT, the law school entrance exam. Students add their practice results, and it plans their next week around what they miss most. I designed and built it.',
         'Visit the site',
         '⁠',
+        'The home page',
+        'Checking the practice results',
         'The plan for the week',
-        'The next drill',
-        'The way to the goal score',
+        'Past weeks',
       ].join(''),
     )
     const visit = page.getByRole('link', { name: 'Visit the site' })
@@ -243,7 +244,7 @@ test.describe('pictures', () => {
     })
     await page.goto('/drillmap')
     const cards = page.locator('figure > div')
-    await expect(cards).toHaveCount(3)
+    await expect(cards).toHaveCount(4)
     const before = await cards.evaluateAll((all) => all.map((card) => card.getBoundingClientRect().height))
     expect(before.every((height) => height > 200)).toBe(true)
     release()
@@ -256,7 +257,7 @@ test.describe('pictures', () => {
     await page.route('**/assets/*.png', (route) => route.abort())
     await page.goto('/drillmap')
     await expect(page.locator('figure > div').first()).toHaveText(
-      "DrillMap's plan for the week, with today's drills to check off",
+      "DrillMap's home page, with the headline: Your practice results, turned into next week's plan",
     )
     await expect(page.getByRole('img')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Visit the site' })).toHaveAttribute('href', 'https://drillmap.xyz')

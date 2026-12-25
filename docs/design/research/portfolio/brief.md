@@ -61,7 +61,7 @@ A small business owner got an email from Jahazel and wants to know: is this a re
 
 ## Data cases
 
-- One project now, with three pictures. The Work section must also hold two or three projects later without a redesign.
+- One project now, with four pictures. The Work section must also hold two or three projects later without a redesign.
 - A long project name is cut with "…" beside the back arrow. The Work list always shows the full name. A two-letter name must also look right.
 - A project with no pictures yet shows only its story and its link.
 - A phone turned sideways, with a notch, keeps the text clear of the notch.
@@ -75,7 +75,7 @@ A small business owner got an email from Jahazel and wants to know: is this a re
 
 - Do not invent testimonials, results, or clients.
 - No DrillMap business numbers or testimonial without the partner's approval.
-- Use only DrillMap pictures from a test account, never a real student's data. The current picture is a crop of the owner's screenshot from 2026-12-22, because DrillMap's home page still shows the older design.
+- Use only DrillMap pictures from a test account, never a real student's data. The current pictures are from 2026-12-25. The home page comes from drillmap.xyz. The other three come from a local copy of DrillMap with made-up accounts. Each has a computer version and a phone version.
 - The Activity numbers come from the owner's public GitHub calendar. The site holds a copy from 2026-12-23, in `src/activity/github.json`. The live site needs a way to refresh them.
 - The intro says the owner studied computer science at Pomona College and graduated in 2025. The owner gave these facts on 2026-12-23.
 - The Pomona College link has a graduation cap in the college's blue, `#0057b8`, because the college seal is a blur at 14 px.
