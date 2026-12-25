@@ -99,7 +99,7 @@
   }
   /* A larger tap area. It does not move the text, because these links are inline. */
   @media (pointer: coarse) {
-    .link:not(.inline-block) {
+    .link {
       padding-block: 0.625rem;
     }
   }

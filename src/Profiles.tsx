@@ -23,7 +23,7 @@ const logos: Record<Profile['site'], { box: string; path: string }> = {
 export function LogoLink({ href, box, path, children }: { href: string; box: string; path: string; children: string }) {
   return (
     <a
-      className="link relative inline-block whitespace-nowrap text-ink before:absolute before:-inset-x-1 before:-inset-y-2.5"
+      className="link relative py-0 whitespace-nowrap text-ink before:absolute before:-inset-x-1 before:-inset-y-3"
       href={href}
       target="_blank"
       rel="noreferrer"
