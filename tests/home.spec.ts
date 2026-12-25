@@ -278,6 +278,26 @@ test.describe('layout', () => {
     }
   })
 
+  test('the punctuation after a logo link stays on the same line as its name', async ({ page }) => {
+    await page.goto('/')
+    const links = page.locator('header p a')
+    await expect(links).toHaveCount(4)
+    const wrapped: string[] = []
+    for (let width = 320; width <= 430; width++) {
+      await page.setViewportSize({ width, height: 844 })
+      const names = await links.evaluateAll((all) =>
+        all
+          .filter((link) => {
+            const punctuation = link.closest('[data-word]')!.nextElementSibling!
+            return punctuation.getBoundingClientRect().top >= link.getBoundingClientRect().bottom - 1
+          })
+          .map((link) => link.textContent),
+      )
+      wrapped.push(...names.map((name) => `${name} at ${width}px`))
+    }
+    expect(wrapped).toEqual([])
+  })
+
   test('the worst case shows two profiles with no gap, and the long address', async ({ page }) => {
     await page.goto('/tests/worst/')
     await expect(page.getByText(/I’m on/)).toHaveText('I’m on X (Twitter) and LinkedIn.')
