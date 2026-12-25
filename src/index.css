@@ -97,7 +97,7 @@
       transition: none;
     }
   }
-  /* A larger tap area. It does not move the text, because these links are inline. */
+  /* A larger tap area. It does not move the text, because these links are inline. Logo links set py-0 and use ::before instead. */
   @media (pointer: coarse) {
     .link {
       padding-block: 0.625rem;
