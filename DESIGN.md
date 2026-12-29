@@ -1,8 +1,8 @@
 # Design rules
 
-The owner approved these rules on 2026-12-23. A reason marked *inferred* is the agent's reading, because the owner gave none. The comment under a rule holds the owner's own words.
+The owner approved these rules on 2026-12-23, and more on 2026-12-29. A reason marked *inferred* is the agent's reading, because the owner gave none. The comment under a rule holds the owner's own words.
 
-Full detail for the first design: [brief](docs/design/research/portfolio/brief.md) and [motion spec](docs/design/research/portfolio/motion.md).
+Full detail for the first design: [brief](docs/design/research/portfolio/brief.md) and [motion spec](docs/design/research/portfolio/motion.md). For the glossary, the icons, and the spacing: [brief](docs/design/research/glossary/brief.md) and [motion spec](docs/design/research/glossary/motion.md).
 
 ## Color
 
@@ -18,9 +18,9 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 
 ## Typography
 
-- **All text is 14 px on a 22 px line. Never use a larger headline. Only names are bold (weight 600): the owner's name, project names, and the email address. Everything else is weight 400.** Set sizes in `rem` or `em`, so text still grows when a visitor enlarges it.
+- **All text is 14 px on a 22 px line. Never use a larger headline. Only names are bold (weight 600): the owner's name, project names, and the email address. Everything else is weight 400.** Set sizes in `rem` or `em`, so text still grows when a visitor enlarges it. One exception: a prompt that the reader can copy is 13 px on a 22 px line, in the monospace font.
   Why: the owner wants the page to stay minimal and simple. With no bold text at all, everything looked equally important.
-  <!-- 2026-12-23: "follow this same text color structure and font size/weight of all iterations"; "fix the overall heiarchy of the website", then the version with bold names -->
+  <!-- 2026-12-23: "follow this same text color structure and font size/weight of all iterations"; "fix the overall heiarchy of the website", then the version with bold names; 2026-12-29: "Yes", to the exception for prompts -->
 
 ## Spacing & layout
 
@@ -34,6 +34,13 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
   Why: the home page stays simple, and scrolling feels smooth and clean.
   <!-- 2026-12-23: "I like the own page"; "I also like the dates next to the project"; "I like how the scrolling feels. It feels smooth and clean" -->
 
+- **Every gap between blocks uses the spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, or 96 px. The [brief](docs/design/research/glossary/brief.md#scales) says which value goes where on a phone, a tablet, and a desktop.** The space inside a group is always smaller than the space between groups. Every page has the same left and right edges.
+  Why: uneven gaps and edges made the pages look unrelated.
+  <!-- 2026-12-29: "define one spacing scale"; "Space inside a group must be smaller than space between groups"; "remove the space, I dont want that" -->
+- **Every page with two or more sections, or two or more project pictures, has the section lines at the right edge of the screen: one line for each, and the current one is long and bright.** Below 1024 px they are hidden, because the margin has no room.
+  Why: they show where the reader is on the page.
+  <!-- 2026-12-29: "Add this sidebar to the main. I like it more"; "add the sidebar when I click drillmap (for each work page)" -->
+
 ## Motion
 
 - **The page moves by itself only once, when the site loads. After that, it moves only when the visitor does something.** The load motion never blocks a click, and it does not play again on return from a project.
@@ -43,14 +50,24 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
   Why: quick changes felt abrupt, not clean.
   <!-- 2026-12-23: "too fast, I want clean" -->
 
+- **Every page inside the site opens the same way: the name that was clicked glides to the title, the old page fades out, and the content rises.** Back plays it in reverse, without the rise.
+  Why: all pages feel like one site.
+  <!-- 2026-12-29: "I want it to do the same thing when you click the glossary tab. Then also when you click the word" -->
+
 ## Interaction
 
 - **Every text link uses the same hover effect: its grey line leaves to the right.** Never give one link its own effect.
   Why: the owner wants everything on the site to be consistent.
   <!-- 2026-12-23: "I like the handoff one"; "I want to keep everything in this website consistent" -->
-- **A ring around an arrow means a button that goes back. A plain arrow means a link to another site.** Both arrows are one drawing, mirrored: a 14.5 px line, a 4 px head, and a 1.1 px stroke. The line gets shorter only to fit inside the ring. In the Back pill, the ring shows only while the visitor points at it.
-  Why: the two arrows must look like a pair, but they do different jobs.
-  <!-- 2026-12-23: "I want to keep the ring"; "keep the circle animation on the arrow in the pill too when you hover" -->
+- **Every icon button has the same 1.1 px line and one small size that never changes. It has no circle until the visitor points at it or presses it. Then a circle draws itself around the icon.** A link to another site has only words, with no arrow.
+  Why: the same kind of button had three looks, and the site did not feel like one design.
+  <!-- 2026-12-29: "I feel like the website isn't coherent"; "remove the circle around it and have it so that when you hover, the circle animation appears"; "remove the arrow where it says visit the site". This replaces the ring rule of 2026-12-23. -->
+- **Icon buttons have fixed places. Back is with the title at the left, and moves with it into the pill. Home and the light and dark switch stay at the top right of the screen. Back to top is at the bottom center, on every page except the home page, and shows as soon as the page scrolls.**
+  Why: the visitor knows where to look on every page.
+  <!-- 2026-12-29: "Do you feel like the icons, locations of icons feel inconsistent?", then "I like this more"; "make the button appear right when the user scrolls" -->
+- **Never show two buttons that go to the same place.** Home shows only on a page where Back goes somewhere other than the home page.
+  Why: Back already does that job.
+  <!-- 2026-12-29: "We don't need the home on the glossary page, since the arrow already takes me back to main page" -->
 
 ## Copy
 
@@ -60,7 +77,13 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 - **Sentences are short, and the page says each thing once.** Links sit inside the sentences. Never add a greeting, a slogan, or a second link to the same place.
   Why: the owner removed each of these from the first versions.
   <!-- 2026-12-23: "For the hello and cst line you can remove it"; "You can remove this too: See my work, or email me" -->
-- **Never invent testimonials, results, or clients.** Show business numbers or a testimonial only with that client's approval.
+- **The site is the owner's personal site, for work and knowledge. It never sells services or speaks to clients.**
+  Why: the owner changed its purpose.
+  <!-- 2026-12-28: "this website is now meant for me"; 2026-12-29: "my personal site in general and not one for clients" -->
+- **A glossary word starts with its basic, traditional definition in one plain sentence. Short sections with pictures explain it after that.**
+  Why: the owner uses it as a refresher, and learns best visually.
+  <!-- 2026-12-29: "just give a basic traditional definition"; "Remember that I learn best visually" -->
+- **Never invent results, numbers, or quotes.** Show another person's words or numbers only with that person's approval.
   Why: *inferred:* a visitor must be able to trust every claim.
   <!-- 2026-12-22: "Do not invent testimonials, results, or clients." -->
 - **Product pictures show the current product, from a test account. Never show real student data.**
