@@ -4,7 +4,7 @@ import { GAP } from '../src/activity/stage'
 import { ALLOWED, differs, expectNothingCut, openLike, WIDTHS } from './support'
 
 type Day = [date: string, count: number, level: number]
-const weeks: Day[][] = JSON.parse(readFileSync(new URL('../src/activity/github.json', import.meta.url), 'utf8'))
+const weeks: Day[][] = JSON.parse(readFileSync(new URL('activity.json', import.meta.url), 'utf8'))
 const sum = (list: Day[][]) => list.flat().reduce((total, [, count]) => total + count, 0)
 const label = ([date, count]: Day) =>
   `${count.toLocaleString('en-US')} ${count === 1 ? 'contribution' : 'contributions'} on ${new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`
