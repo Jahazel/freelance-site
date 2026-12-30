@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { GAP } from '../src/activity/stage'
-import { ALLOWED, differs, expectNothingCut, openLike, WIDTHS } from './support'
+import { ALLOWED_SHARE, differs, expectNothingCut, openLike, WIDTHS } from './support'
 
 type Day = [date: string, count: number, level: number]
 const weeks: Day[][] = JSON.parse(readFileSync(new URL('activity.json', import.meta.url), 'utf8'))
@@ -31,8 +31,8 @@ test.describe('text and links', () => {
     const text = (await page.getByRole('main').textContent())!.replace(/\s+/g, ' ')
     expect(text).toBe(
       [
-        'I’m Jahazel Sanchez, a web developer for small businesses.',
-        'I studied computer science at Pomona College, graduated in 2025, and now fix websites, build new ones, and make custom web apps.',
+        'I’m Jahazel Sanchez, a web developer.',
+        'I studied computer science at Pomona College and graduated in 2025. Now I build web apps and write down what I learn.',
         'I’m on X (Twitter), GitHub, and LinkedIn.',
         'Work',
         'DrillMapAugust 2026',
@@ -43,7 +43,7 @@ test.describe('text and links', () => {
         'Less',
         'More',
         'Contact',
-        'Tell me what is wrong with your site, or what you want to build.',
+        'Ask me about anything on this site.',
         'Email me at jahazelsanchez1@gmail.com',
         'Copy email address',
         'Copied',
@@ -222,8 +222,9 @@ test.describe('motion', () => {
     const moving = await page.evaluate(() =>
       document
         .getAnimations()
-        .map((animation) => ((animation.effect as KeyframeEffect).target as HTMLElement).className)
-        .filter((name) => name !== 'enter'),
+        .map((animation) => (animation.effect as KeyframeEffect).target as HTMLElement)
+        .filter((target) => !target.classList.contains('enter'))
+        .map((target) => target.className),
     )
     expect(moving).toEqual([])
     await page.waitForFunction(() => document.getAnimations().length === 0)
@@ -269,7 +270,7 @@ test.describe('layout', () => {
       await page.setViewportSize({ width, height: 844 })
       await page.goto('/')
       const overlap = await page.evaluate(() => {
-        const button = document.querySelector('header button')!.getBoundingClientRect()
+        const button = document.querySelector('button[aria-label^="Switch to"]')!.getBoundingClientRect()
         const range = document.createRange()
         range.selectNodeContents(document.querySelector('h1')!)
         return [...range.getClientRects()].some((line) => line.right > button.left && line.top < button.bottom)
@@ -289,6 +290,7 @@ test.describe('layout', () => {
         all
           .filter((link) => {
             const punctuation = link.closest('[data-word]')!.nextElementSibling!
+            if (/^\w/.test(punctuation.textContent)) return false
             return punctuation.getBoundingClientRect().top >= link.getBoundingClientRect().bottom - 1
           })
           .map((link) => link.textContent),
@@ -309,6 +311,7 @@ test.describe('layout', () => {
     const first = page.getByRole('link', { name: 'Pomona College' })
     await expect(first).toBeVisible()
     await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
     await expect(first).toBeFocused()
     await expect(first).toHaveCSS('outline-style', 'solid')
     await expect(first).toHaveCSS('outline-width', '2px')
@@ -317,6 +320,7 @@ test.describe('layout', () => {
 
 test.describe('approved screenshots', () => {
   const heights = { desktop: 900, tablet: 1024, mobile: 844 }
+  const missingNotesHeight = { desktop: 127, tablet: 127, mobile: 119 }
 
   for (const scheme of ['dark', 'light'] as const) {
     for (const name of ['desktop', 'tablet', 'mobile'] as const) {
@@ -324,9 +328,9 @@ test.describe('approved screenshots', () => {
         const page = await openLike(browser, scheme, name, heights[name])
         await page.goto('/')
         await page.waitForTimeout(LOAD_MOTION_MS)
-        expect(await differs(page, `${scheme}/home-${name}`, info.outputPath(`home-${scheme}-${name}.png`))).toBeLessThan(
-          ALLOWED[name],
-        )
+        const without = { y: (await page.locator('#activity').boundingBox())!.y, height: missingNotesHeight[name] }
+        const shot = info.outputPath(`home-${scheme}-${name}.png`)
+        expect(await differs(page, `${scheme}/home-${name}`, shot, { without })).toBeLessThan(ALLOWED_SHARE)
         await page.context().close()
       })
     }

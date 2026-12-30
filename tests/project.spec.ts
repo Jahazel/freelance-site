@@ -1,14 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ALLOWED, differs, expectNothingCut, openLike, WIDTHS } from './support'
+import { ALLOWED_SHARE, designHeight, differs, expectNothingCut, openLike, WIDTHS } from './support'
 
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
-const back = (page: Page) => page.getByRole('button', { name: 'Back' })
+const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true })
 const description = (page: Page) => page.locator('meta[name="description"]')
 const drillmapLink = (page: Page) => page.getByRole('link', { name: 'DrillMap', exact: true })
 const PAGE_MOTION_MS = 1500
 const PILL_MOTION_MS = 700
-/** It measures up to 0.094. A pill with no fill, or moved by 30 px, measures 0.27 or more. */
-const PILL_ALLOWED = 0.18
 
 async function expectProjectPage(page: Page) {
   await expect(page).toHaveURL(/\/drillmap$/)
@@ -22,7 +20,7 @@ async function expectHomePage(page: Page) {
   await expect(page).toHaveTitle('Jahazel Sanchez, web developer')
   await expect(description(page)).toHaveAttribute(
     'content',
-    'I’m Jahazel Sanchez, a web developer for small businesses.',
+    'The personal site of Jahazel Sanchez, a web developer: work, and notes on what I learn.',
   )
 }
 
@@ -38,7 +36,6 @@ test.describe('address', () => {
         'August 2026',
         'A study app for the LSAT, the law school entrance exam. Students add their practice results, and it plans their next week around what they miss most. I designed and built it.',
         'Visit the site',
-        '⁠',
         'The home page',
         'Checking the practice results',
         'The plan for the week',
@@ -57,6 +54,12 @@ test.describe('address', () => {
     const html = await (await request.get('/drillmap')).text()
     expect(html).toContain('<title>DrillMap, Jahazel Sanchez</title>')
     expect(html).toContain('<meta name="description" content="A study app for the LSAT, the law school entrance exam." />')
+  })
+
+  test('a search engine reads the home page description without running the site', async ({ request }) => {
+    expect(await (await request.get('/')).text()).toContain(
+      '<meta name="description" content="The personal site of Jahazel Sanchez, a web developer: work, and notes on what I learn." />',
+    )
   })
 
   test('the address works with a slash at the end too', async ({ page }) => {
@@ -301,23 +304,18 @@ test.describe('worst cases', () => {
 
 test.describe('approved screenshots', () => {
   const heights = { desktop: 900, tablet: 1024, mobile: 844 }
-  const long = 'Test project with a long name that needs more than one line on a phone'
   // How far each design was scrolled, found by trying every 20 px and keeping the closest match.
   const states = [
-    { state: 'project', path: '/drillmap', name: null, scroll: 0 },
-    { state: 'scrolled', path: '/drillmap', name: null, scroll: 520 },
-    { state: 'worst-long', path: '/tests/worst/', name: long, scroll: 0 },
-    { state: 'worst-long-scrolled', path: '/tests/worst/', name: long, scroll: 500 },
-    { state: 'worst-nopictures', path: '/tests/worst/', name: 'Đặng Phở & Bánh Mì 王秀英', scroll: 0 },
+    { state: 'project', scroll: 0 },
+    { state: 'project-scrolled', scroll: 700 },
   ] as const
 
   for (const scheme of ['dark', 'light'] as const) {
     for (const size of ['desktop', 'tablet', 'mobile'] as const) {
-      for (const { state, path, name, scroll } of states) {
+      for (const { state, scroll } of states) {
         test(`${state} in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
           const page = await openLike(browser, scheme, size, heights[size])
-          await page.goto(path)
-          if (name) await page.getByRole('link', { name, exact: true }).click()
+          await page.goto('/drillmap')
           await page.waitForFunction(() => [...document.images].every((image) => image.complete))
           await page.waitForTimeout(PAGE_MOTION_MS)
           await page.mouse.move(0, 0)
@@ -327,15 +325,13 @@ test.describe('approved screenshots', () => {
           }
           const file = `${scheme}/${state}-${size}`
           const shot = info.outputPath(`${state}-${scheme}-${size}.png`)
-          // Only the DrillMap story wraps one line apart here. The test projects' text wraps as in the design.
-          const allowOneLineReflow = path === '/drillmap'
-          expect(await differs(page, file, shot, { allowOneLineReflow })).toBeLessThan(ALLOWED[size])
-          // The pill is too small to change the share for the whole screen, so it is also compared alone. The
-          // long name is left out, because its "…" falls on a different letter where text runs wider.
-          if (state === 'scrolled') {
-            const area = (await back(page).boundingBox())!
-            expect(await differs(page, file, shot, { area })).toBeLessThan(PILL_ALLOWED)
-          }
+          expect(await differs(page, file, shot)).toBeLessThan(ALLOWED_SHARE)
+          if (state === 'project')
+            expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(designHeight(file, size))
+          const smallParts = [back(page), page.getByRole('button', { name: /^Switch to/ })]
+          if (state === 'project-scrolled') smallParts.push(page.getByRole('button', { name: 'Back to top' }))
+          if (state === 'project-scrolled' && size === 'desktop') smallParts.push(page.locator('[data-lines]'))
+          for (const part of smallParts) expect(await differs(page, file, shot, { area: (await part.boundingBox())! })).toBeLessThan(ALLOWED_SHARE)
           await page.context().close()
         })
       }

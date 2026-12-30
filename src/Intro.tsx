@@ -1,18 +1,17 @@
 import type { Profile } from './content'
 import { LogoLink, Profiles } from './Profiles'
-import { ThemeButton, type ThemeProps } from './theme/ThemeButton'
 import { Word, Words } from './Words'
 
-export function Intro({ profiles, theme, toggle }: { profiles: Profile[] } & ThemeProps) {
+export function Intro({ profiles }: { profiles: Profile[] }) {
   return (
-    <header className="relative">
-      <div className="grid max-w-text gap-y-2 text-pretty">
-        <h1 className="pr-9 text-balance">
+    <header>
+      <div className="grid max-w-text gap-y-near text-pretty">
+        <h1 className="text-balance">
           <Words from={0} text="I’m " />
           <span className="font-semibold">
             <Words from={1} text="Jahazel Sanchez" />
           </span>
-          <Words from={3} text=", a web developer for small businesses." />
+          <Words from={3} text=", a web developer." />
         </h1>
         <p>
           <Words from={9} text="I studied computer science at" />{' '}
@@ -25,11 +24,10 @@ export function Intro({ profiles, theme, toggle }: { profiles: Profile[] } & The
               Pomona College
             </LogoLink>
           </Word>
-          <Words from={16} text=", graduated in 2025, and now fix websites, build new ones, and make custom web apps." />
+          <Words from={16} text=" and graduated in 2025. Now I build web apps and write down what I learn." />
         </p>
         <Profiles profiles={profiles} from={30} />
       </div>
-      <ThemeButton theme={theme} toggle={toggle} at={6} className="absolute top-0 right-0" />
     </header>
   )
 }
