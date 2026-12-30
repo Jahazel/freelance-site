@@ -28,11 +28,15 @@ Back returns to the same place on the page. If the word's tile is off the screen
 | Title | Scroll past 40 px, and back | Moves to the middle while a pill fades in around it. The icons keep their size. | Move 600 ms, `--ease-glide`. Fade 300 ms in and 450 ms out, `ease`. | Changes at once |
 | Back to top | The page leaves the top, and returns to it | Fades in at the bottom of the screen while it rises 8 px, and leaves the same way | 300 ms, `ease` | Appears at once |
 | Light and dark switch | Click | The moon turns half a circle to its other side | 600 ms, `--ease-glide` | Turns at once |
-| Home and the light and dark switch | Page change, or scroll | They never move, and the switch does not fade with the page. Below 1024 px a round background fades in when the page leaves the top. | 300 ms, `ease` | Appears at once |
-| Home | A word page opens or closes | Fades in or out beside the moon. It never moves. | 300 ms, `ease` | Changes at once |
+| Home and the light and dark switch | Page change, or scroll | They never move, and the switch does not fade with the page. Below 1024 px a round background fades in when the page leaves the top. When Home appears or leaves, the background changes its width with it. | Fade 300 ms, `ease`. Width 450 ms after the same delay as Home, and 320 ms when Home leaves, `--ease-glide`. | Appears at once |
+| Home | A word page opens or closes | Fades in with the new page, and out with the old one, beside the moon. It never moves. It takes clicks at once. | In: 450 ms, `ease`, after the new page's own delay (320 ms, less when a change is turned around). Out: 320 ms, `ease`. | Changes at once |
 | Back, Home, Back to top, and the moon | Hover with a mouse, or press | Grey to the main text color, and a circle in that color draws itself around the icon. The icon keeps its size | Color 450 ms on hover and 100 ms on a press, `ease`. Line 600 ms, `--ease-glide`. | Color fades, the line changes at once |
 | The page | Press Back to top | The browser scrolls up smoothly. A scroll by hand stops it at once. | About 0.8 s, set by the browser | Jumps to the top |
-| Tile picture | Hover with a mouse, or press | Fades to 70% | 300 ms on hover, 100 ms on a press, `ease` | Same, no movement |
+| Tile picture | Press | Fades to 70% | 100 ms, `ease` | Same |
+| Deterministic on the wall | The mouse comes over the word | Run again: the top row changes to its next result, one mark after another from the left. The bottom row stays the same. The new result stays when the mouse leaves. | Each mark 300 ms, `--ease-out`, 70 ms after the one before | Changes at once |
+| Another word on the wall | The mouse comes over the word | The word's own picture shows its meaning, and turns back when the mouse leaves. Parts take turns on the way in only. | Moves 600 ms, `--ease-glide`. Fades 300 ms, `ease`, 90 to 160 ms apart. | Changes at once |
+| Answers of the calculator and the model | Ask again | The next dot fades out as its answer fades in and grows from 75% | 300 ms, `--ease-out` | Changes at once |
+| Ask again | Hover with a mouse, or press | Grey to the main text color | 300 ms on hover, 100 ms on a press | Same, no movement |
 | Marks in the pictures | The slider or picker changes them | One mark fades out as the next fades in and grows from 75% | 300 ms, `--ease-out` | Changes at once |
 | Slider | Drag, tap, or arrow keys | The handle follows the finger directly | None | Same |
 | Rule picker, and the bug switch | Click, tap, or keyboard | The pill or the knob slides to its new place | 300 ms, `--ease-glide` | Changes at once |
