@@ -74,21 +74,78 @@ test.describe('address', () => {
     await expectPage(page, 'word')
   })
 
-  test('the word page says exactly what the prototype says, without the pictures and prompts', async ({ page }) => {
+  test('the word page says exactly what the approved design says', async ({ page }) => {
     await page.goto('/glossary/deterministic')
-    expect(await page.getByRole('article').textContent()).toBe(
+    const words = await page.getByRole('article').evaluate((article) => {
+      for (const extra of article.querySelectorAll('.sr-only')) extra.remove()
+      return article.textContent
+    })
+    const copy = '[copy][copied]'
+    expect(words).toBe(
       [
         'Deterministic',
         'When the same input always gives the same result.',
         'A rule is not a promise',
         'A model reads a rule, then decides what to do with it. Usually it follows. Sometimes it doesn’t.',
+        'commits',
+        '10',
+        'In AGENTS.md',
+        'The model decides',
+        '7 of 10',
+        'In a script',
+        'Code runs it',
+        '10 of 10',
+        'Same rule, two places. Only one of them misses.',
         'Louder is not stronger',
         'Writing MANDATORY in capitals won’t fix that: a louder sentence is still a sentence to interpret.',
+        'AGENTS.md',
+        'ALWAYS format the code before EVERY commit. This is MANDATORY.',
+        'Ask',
+        'Shout',
+        'Script',
+        'Five commits for each version of the rule.',
         'Code has nothing to interpret. It runs the same steps whichever model you use.',
         'When to ask for it',
         'Not every step should be deterministic. If you can write exact steps, script it. If it needs judgment, leave it to the agent.',
+        'Can you write exact steps for it?',
+        'Yes: Script',
+        'Is every image under 500 KB?',
+        'Does the PR title fit the format?',
+        'Add up today’s orders',
+        'No: Agent',
+        'Are the function names clear?',
+        'Which bugs should delay the release?',
+        'Write a friendly summary',
+        'One question sorts every step.',
         'Not the same as correct',
         'A deterministic script with a bug gives the same wrong answer every time.',
+        'run 1',
+        '10 + 20',
+        '= −10',
+        'run 2',
+        '10 + 20',
+        '= −10',
+        'run 100',
+        '10 + 20',
+        '= −10',
+        'Fix the bug',
+        'It repeats perfectly either way.',
+        'In a prompt',
+        'Move the rule into code',
+        'When the agent forgets to format',
+        'Stop relying on the model to remember. A commit hook is a script that runs by itself on every commit.',
+        'Make formatting deterministic. Take the rule out of AGENTS.md and put it in a commit hook.',
+        copy,
+        'Fix a flaky test',
+        'When a test passes, then fails',
+        'The code didn’t change, so something hidden did. Look for the clock or a live website, and hold it still.',
+        'This test gives different results on the same code. Make it deterministic: find what changes between runs and use a fixed value instead.',
+        copy,
+        'Split the skill',
+        'When a skill relies on the model',
+        'Look for steps with exact instructions, such as checking a file size. The steps that need judgment stay with the model.',
+        'Find the steps in this skill that could be deterministic. Move those into a script, and leave the rest as they are.',
+        copy,
       ].join(''),
     )
   })
@@ -512,7 +569,7 @@ test.describe('layout', () => {
     await page.goto('/glossary')
     await expect(lines).toHaveCount(0)
     await wordLink(page).click()
-    await expect(lines).toHaveCount(4)
+    await expect(lines).toHaveCount(5)
     await expect(lines.first()).toBeVisible()
     await page.goto('/tests/worst/')
     await glossaryLink(page).click()
@@ -529,6 +586,8 @@ test.describe('approved screenshots', () => {
   const heights = { desktop: 900, tablet: 1024, mobile: 844 }
   /** The comparison counts blocks of 12 px. One block is more than 1% of a part as small as a title. */
   const ALLOWED_SHARE_OF_PART = 0.02
+  /** Each system draws dense text a little lighter or heavier. */
+  const ALLOWED_SHARE_OF_TEXT = 0.05
   const walls = [
     { state: 'glossary', words: null },
     { state: 'glossary-empty', words: 'empty' },
@@ -557,35 +616,43 @@ test.describe('approved screenshots', () => {
         })
       }
 
-      test(`word in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
-        const page = await openLike(browser, scheme, size, heights[size])
-        await page.goto('/glossary/deterministic')
-        const file = `${scheme}/word-${size}`
-        const shot = info.outputPath(`word-${scheme}-${size}.png`)
-        // The first picture of the design starts below the first paragraph.
-        const text = await boxOf(page.locator('section p').first())
-        const top = { x: 0, y: 0, width: WIDTHS[size] - 64, height: text.y + text.height }
-        const corner = { x: WIDTHS[size] - 100, y: 0, width: 100, height: 80 }
-        for (const area of [top, corner]) expect(await differs(page, file, shot, { area })).toBeLessThan(ALLOWED_SHARE)
-        expect(await differs(page, file, shot, { area: await boxOf(back(page)) })).toBeLessThan(ALLOWED_SHARE_OF_PART)
-        await page.context().close()
-      })
-
-      test(`word-scrolled in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
-        const page = await openLike(browser, scheme, size, heights[size])
-        await page.goto('/glossary/deterministic')
-        // Without its pictures the page is too short to scroll.
-        await page.addStyleTag({ content: 'article { min-height: 3000px }' })
-        await scrollPage(page, 700)
-        await expect(page.getByRole('button', { name: 'Back to top' })).toHaveCSS('opacity', '1')
-        await settled(page)
-        const file = `${scheme}/word-scrolled-${size}`
-        const shot = info.outputPath(`word-scrolled-${scheme}-${size}.png`)
-        // Only the insides, because the design shows pictures around the round corners.
-        for (const part of [title(page), ...(await page.locator('svg').all())])
-          expect(await differs(page, file, shot, { area: await boxOf(part) })).toBeLessThan(ALLOWED_SHARE_OF_PART)
-        await page.context().close()
-      })
+      for (const { state, words, height } of [
+        { state: 'word', words: null, height: undefined },
+        { state: 'word-scrolled', words: null, height: heights[size] },
+        { state: 'worst-word', words: 'worst', height: undefined },
+      ]) {
+        test(`${state} in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
+          const file = `${scheme}/${state}-${size}`
+          const page = await openLike(browser, scheme, size, height ?? designHeight(file, size))
+          if (words) {
+            await page.goto('/tests/worst/')
+            await glossaryLink(page).click()
+            await page.getByRole('link', { name: /^Retrieval/ }).click()
+          } else await page.goto('/glossary/deterministic')
+          await expect(title(page)).toHaveText(words ? /^Retrieval/ : 'Deterministic')
+          await page.mouse.move(0, 0)
+          if (height) {
+            await scrollPage(page, 700)
+            await expect(page.getByRole('button', { name: 'Back to top' })).toHaveCSS('opacity', '1')
+          }
+          await settled(page)
+          const shot = info.outputPath(`${state}-${scheme}-${size}.png`)
+          // Prompts use the computer's own monospace font, so their letters differ from the design.
+          const prompts = await boxOf(page.locator('#prompts li').first())
+          const abovePrompts = { x: 0, y: 0, width: WIDTHS[size], height: Math.min(prompts.y, height ?? Infinity) }
+          expect(await differs(page, file, shot, { area: abovePrompts })).toBeLessThan(ALLOWED_SHARE)
+          const parts = [back(page), theSwitch(page)]
+          if (!height) {
+            expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(designHeight(file, size))
+            parts.push(...(await page.locator('figure').all()))
+          }
+          for (const part of parts) expect(await differs(page, file, shot, { area: await boxOf(part) })).toBeLessThan(ALLOWED_SHARE_OF_PART)
+          if (!height)
+            for (const text of await page.locator('#prompts li > :first-child').all())
+              expect(await differs(page, file, shot, { area: await boxOf(text) })).toBeLessThan(ALLOWED_SHARE_OF_TEXT)
+          await page.context().close()
+        })
+      }
     }
   }
 })

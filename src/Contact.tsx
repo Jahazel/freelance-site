@@ -18,7 +18,15 @@ export function Contact({ email }: { email: string }) {
               </span>
             </a>
           </p>
-          <CopyButton email={email} address={address} />
+          <CopyButton
+            text={email}
+            selectWhenBlocked={address}
+            label="Copy"
+            copiedLabel="Copied"
+            hiddenLabel="email address"
+            announcement="Email address copied"
+            className="inline-grid justify-items-start before:-inset-x-2 before:-inset-y-2.5"
+          />
         </div>
       </div>
     </Section>
