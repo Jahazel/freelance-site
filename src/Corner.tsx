@@ -13,6 +13,7 @@ export function Corner({ theme, toggle, enters }: Props) {
     >
       <span
         aria-hidden="true"
+        data-above-page
         className={`pointer-events-none absolute -inset-[11px] rounded-full bg-pill shadow-[0_0_0_1px_var(--color-line),0_8px_24px_var(--color-shade)] transition-opacity duration-300 ease-[ease] still:transition-none lg:hidden ${
           scrolled ? '' : 'opacity-0'
         }`}

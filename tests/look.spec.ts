@@ -92,6 +92,39 @@ test.describe('light and dark switch', () => {
     })
   }
 
+  for (const width of [390, 768]) {
+    test(`the page that leaves is never drawn over it at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 500 })
+      await page.goto('/')
+      await settled(page)
+      await scrollPage(page, 100)
+      await drillmapLink(page).evaluate((link) => (link as HTMLElement).click())
+      await expect(page).toHaveURL(/\/drillmap$/)
+      await page.waitForTimeout(1500)
+      await page.locator('figure').nth(1).evaluate((figure) => figure.scrollIntoView({ block: 'start', behavior: 'instant' }))
+      await page.waitForTimeout(700)
+      const clip = await boxOf(theSwitch(page))
+      const before = await page.screenshot({ clip })
+      await page.evaluate(() => {
+        const start = document.startViewTransition.bind(document)
+        document.startViewTransition = (change) => {
+          const transition = start(change)
+          void transition.ready.then(() => {
+            for (const animation of document.getAnimations()) {
+              animation.pause()
+              animation.currentTime = 30
+            }
+            document.documentElement.dataset.paused = ''
+          })
+          return transition
+        }
+      })
+      await back(page).evaluate((button) => (button as HTMLElement).click())
+      await expect(page.locator('html[data-paused]')).toBeAttached()
+      expect((await page.screenshot({ clip })).equals(before)).toBe(true)
+    })
+  }
+
   test('it works with a keyboard and shows a round outline, on both pages', async ({ page }) => {
     for (const path of ['/', '/drillmap']) {
       await page.goto(path)
@@ -270,6 +303,12 @@ test.describe('back to top', () => {
     await scrollPage(page, 1500)
     await toTop(page).click()
     expect(await scrollTop(page)).toBe(0)
+  })
+
+  test('with reduced motion only the color still fades', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/drillmap')
+    await expect(toTop(page)).toHaveCSS('transition-property', 'color')
   })
 
   test('the home page has none', async ({ page }) => {

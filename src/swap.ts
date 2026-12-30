@@ -3,6 +3,15 @@ function glide(root: Element | null | undefined) {
   for (const part of parts) part.style.viewTransitionName = `project-${part.dataset.glide}`
 }
 
+/** The browser draws the page that leaves over everything, so it gets a hole where the switch would be covered. */
+function uncoverSwitch(page: HTMLElement) {
+  const hole = document.querySelector('[data-above-page]')?.getBoundingClientRect()
+  if (!hole?.width) return
+  const { left, top } = page.getBoundingClientRect()
+  const radius = hole.width / 2
+  page.style.maskImage = `radial-gradient(circle ${radius}px at ${hole.left + radius - left}px ${hole.top + radius - top}px, transparent 98%, black)`
+}
+
 let latest: ViewTransition | null = null
 
 const MOVING = ['title', 'date'].map((part) => `::view-transition-group(project-${part})`)
@@ -35,7 +44,10 @@ export function swap(
   glide(projectInOldPage())
   // Only the page that leaves gets this name. The new page stays out of it, so it takes clicks at once.
   const leaving = document.querySelector<HTMLElement>('[data-page]')
-  if (leaving) leaving.style.viewTransitionName = 'project-page'
+  if (leaving) {
+    leaving.style.viewTransitionName = 'project-page'
+    uncoverSwitch(leaving)
+  }
   const mine = document.startViewTransition(() => {
     change()
     glide(projectInNewPage())
