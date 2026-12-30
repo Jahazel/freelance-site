@@ -29,27 +29,22 @@ export const designHeight = (file: string, size: Size) => {
 }
 
 type Area = { x: number; y: number; width: number; height: number }
-type Band = { y: number; height: number }
 
-export async function differs(page: Page, file: string, path: string, { area, without }: { area?: Area; without?: Band } = {}) {
+export async function differs(page: Page, file: string, path: string, { area }: { area?: Area } = {}) {
   const mine = await page.screenshot({ path })
   const scale = await page.evaluate(() => devicePixelRatio)
   const region = area && { x: area.x * scale, y: area.y * scale, width: area.width * scale, height: area.height * scale }
-  const band = { y: (without?.y ?? 0) * scale, height: (without?.height ?? 0) * scale }
   return page.evaluate(
-    async ([a, b, block, region, band]) => {
-      const load = async (data: string, { y, height }: { y: number; height: number }) => {
+    async ([a, b, block, region]) => {
+      const load = async (data: string) => {
         const image = new Image()
         image.src = `data:image/png;base64,${data}`
         await image.decode()
-        const canvas = new OffscreenCanvas(image.width, image.height - height)
-        const context = canvas.getContext('2d')!
-        const below = canvas.height - y
-        if (y > 0) context.drawImage(image, 0, 0, image.width, y, 0, 0, image.width, y)
-        context.drawImage(image, 0, y + height, image.width, below, 0, y, image.width, below)
+        const canvas = new OffscreenCanvas(image.width, image.height)
+        canvas.getContext('2d')!.drawImage(image, 0, 0)
         return canvas
       }
-      const [first, second] = [await load(a, band), await load(b, { y: 0, height: 0 })]
+      const [first, second] = [await load(a), await load(b)]
       if (first.width !== second.width) return 1
       const { x, y, width: wide, height: tall } = region ?? {
         x: 0,
@@ -73,7 +68,7 @@ export async function differs(page: Page, file: string, path: string, { area, wi
       for (let at = 0; at < design.length; at += 4) if (far(at)) off++
       return off / (width * height)
     },
-    [design(file).toString('base64'), mine.toString('base64'), BLOCK, region, band] as const,
+    [design(file).toString('base64'), mine.toString('base64'), BLOCK, region] as const,
   )
 }
 

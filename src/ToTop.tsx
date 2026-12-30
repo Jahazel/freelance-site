@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Icon } from '../Icon'
-import { useScrolled } from '../useScrolled'
+import { Icon } from './Icon'
+import { useScrolled } from './useScrolled'
 
 const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']
 

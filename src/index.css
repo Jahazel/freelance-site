@@ -163,6 +163,10 @@
 ::view-transition-new(project-date) {
   animation: none;
 }
+/* A word can take two lines in its tile and one in the title. Its letters keep their size while it glides. */
+::view-transition-new(project-title) {
+  width: auto;
+}
 ::view-transition-old(project-page) {
   animation: page-out 320ms ease both;
 }

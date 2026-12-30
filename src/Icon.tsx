@@ -1,6 +1,8 @@
 import { useId } from 'react'
 
 const ARROW = 'M16.2 11H5.8M9.8 7l-4 4 4 4'
+const HOUSE =
+  'M5.6 10.7 11 6.1l5.4 4.6M7.2 9.4v4.8a1.4 1.4 0 0 0 1.4 1.4h4.8a1.4 1.4 0 0 0 1.4-1.4V9.4'
 
 function Moon({ light }: { light: boolean }) {
   const lit = useId()
@@ -20,7 +22,7 @@ function Moon({ light }: { light: boolean }) {
   )
 }
 
-export function Icon({ kind }: { kind: 'back' | 'up' | 'light' | 'dark' }) {
+export function Icon({ kind }: { kind: 'back' | 'up' | 'home' | 'light' | 'dark' }) {
   return (
     <svg
       aria-hidden="true"
@@ -38,7 +40,7 @@ export function Icon({ kind }: { kind: 'back' | 'up' | 'light' | 'dark' }) {
         strokeDasharray="1.02 1.1"
         className="origin-center -scale-y-100 [stroke-dashoffset:1.05] transition-[stroke-dashoffset] duration-600 ease-glide group-hover/act:[stroke-dashoffset:0] group-active/act:[stroke-dashoffset:0] still:transition-none"
       />
-      {kind === 'light' || kind === 'dark' ? <Moon light={kind === 'light'} /> : <path d={ARROW} />}
+      {kind === 'light' || kind === 'dark' ? <Moon light={kind === 'light'} /> : <path d={kind === 'home' ? HOUSE : ARROW} />}
     </svg>
   )
 }

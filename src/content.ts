@@ -1,3 +1,4 @@
+import { TERMS, type Term } from './glossary/terms'
 import home from './project/images/home.png'
 import homePhone from './project/images/home-phone.png'
 import check from './project/images/check.png'
@@ -23,7 +24,7 @@ export type Project = {
   shots: Shot[]
 }
 export type Profile = { site: 'X (Twitter)' | 'GitHub' | 'LinkedIn'; url: string }
-export type Content = { email: string; profiles: Profile[]; projects: Project[] }
+export type Content = { email: string; profiles: Profile[]; projects: Project[]; terms: Term[] }
 
 export const CONTENT: Content = {
   email: 'jahazelsanchez1@gmail.com',
@@ -72,4 +73,5 @@ export const CONTENT: Content = {
       ],
     },
   ],
+  terms: TERMS,
 }

@@ -68,16 +68,16 @@ test.describe('spacing', () => {
       expect(await gap(page.locator('h1'), paragraphs.first())).toBe(8)
       expect(await gap(paragraphs.first(), paragraphs.last())).toBe(8)
       const sections = page.locator('main section')
-      await expect(sections).toHaveCount(3)
+      await expect(sections).toHaveCount(4)
       expect(await gap(page.locator('header'), sections.first())).toBe(group)
-      for (const index of [0, 1, 2]) {
+      for (const index of [0, 1, 2, 3]) {
         const label = sections.nth(index).locator('h2')
         if (index > 0) expect(await gap(sections.nth(index - 1), sections.nth(index))).toBe(group)
         expect((await boxOf(label)).y - (await boxOf(sections.nth(index))).y).toBe(13)
         expect(await gap(label, label.locator('xpath=following-sibling::*[1]'))).toBe(12)
       }
       const work = page.getByRole('listitem').first()
-      expect(await gap(work.locator('div'), work.locator('> p'))).toBe(4)
+      expect(await gap(work.getByRole('heading'), work.locator('p').last())).toBe(4)
       const grid = page.getByRole('group', { name: /GitHub contributions/ })
       expect(await gap(grid, grid.locator('xpath=following-sibling::*[1]'))).toBe(12)
 
@@ -239,7 +239,7 @@ test.describe('section lines', () => {
   test('each home page section has its turn', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 500 })
     await page.goto('/')
-    await expect(lines(page)).toHaveCount(3)
+    await expect(lines(page)).toHaveCount(4)
     await expect.poll(() => current(page)).toEqual([0])
     const longest = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
     const seen = new Set<number>()
@@ -249,7 +249,7 @@ test.describe('section lines', () => {
       await settled(page)
       for (const index of await current(page)) seen.add(index)
     }
-    expect([...seen]).toEqual([0, 1, 2])
+    expect([...seen]).toEqual([0, 1, 2, 3])
   })
 
   test('each picture of a project has its turn, and the current line is the long one', async ({ page }) => {

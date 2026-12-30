@@ -1,22 +1,27 @@
 import { useEffect, useRef } from 'react'
-import { Icon } from '../Icon'
-import { useScrolled } from '../useScrolled'
+import { Icon } from './Icon'
+import { useScrolled } from './useScrolled'
 
 const ROOM_FOR_DATE = 'max-w-[calc(100%-7.5rem)]'
-const ROOM_FOR_SWITCH_WITH_LARGE_TEXT = '@max-3xs:max-w-[calc(100%-4.75rem-19px)]'
+const ROOM_FOR_CORNER = 'max-lg:max-w-[calc(100%-9rem)]'
+/** With large text on a phone, Home and the switch leave no room beside them, so the pill floats below them. */
+const BELOW_CORNER = '@max-3xs:top-[calc(max(27px,env(safe-area-inset-top)+11px)+1.375rem+30px)]'
 
-type Props = { title: string; onBack: () => void }
+type Props = { title: string; onBack: () => void; hasDate?: boolean }
 
-export function TitleBar({ title, onBack }: Props) {
+/** It needs a `@container` parent. */
+export function TitleBar({ title, onBack, hasDate = false }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const floats = useScrolled(40)
 
   useEffect(() => heading.current?.focus({ preventScroll: true }), [title])
 
   return (
-    <div className="@container pointer-events-none sticky top-[max(27px,calc(env(safe-area-inset-top)+11px))] z-10">
+    <div
+      className={`@container pointer-events-none sticky top-[max(27px,calc(env(safe-area-inset-top)+11px))] z-10 ${BELOW_CORNER}`}
+    >
       <div
-        className={`pointer-events-auto relative w-fit ${ROOM_FOR_DATE} ${ROOM_FOR_SWITCH_WITH_LARGE_TEXT} transition-[translate] duration-600 ease-glide still:transition-none ${
+        className={`pointer-events-auto relative w-fit ${hasDate ? ROOM_FOR_DATE : ROOM_FOR_CORNER} @max-3xs:max-w-full transition-[translate] duration-600 ease-glide still:transition-none ${
           floats ? 'translate-x-[calc(50cqi-50%)]' : ''
         }`}
       >
