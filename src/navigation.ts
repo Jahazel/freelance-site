@@ -7,7 +7,8 @@ type Entry = {
   index: number
   openedFromParent?: true
   homeIndex?: number
-  scroll?: number
+  /** Where each entry was left, by index. The current entry keeps all of them, so they survive a reload. */
+  scrolls?: Map<number, number>
 }
 const entry = (): Entry => ({ index: 0, ...(history.state as Partial<Entry> | null) })
 
@@ -28,12 +29,14 @@ export function useNavigation(site: Site) {
   const [arrival, setArrival] = useState<Arrival | null>(null)
   const shown = useRef(page)
   const index = useRef(entry().index)
-  const scrolls = useRef(new Map<number, number>())
+  const scrolls = useRef(entry().scrolls ?? new Map<number, number>())
 
   const show = (next: Page, top: number) => {
     const leaving = shown.current
     if (drawnPage() === leaving.path) scrolls.current.set(index.current, scrollY)
-    index.current = entry().index
+    const here = entry()
+    index.current = here.index
+    history.replaceState({ ...here, scrolls: scrolls.current } satisfies Entry, '')
     if (next === leaving) return
     shown.current = next
     const from = midway(next.path)
@@ -54,10 +57,8 @@ export function useNavigation(site: Site) {
     swap(change, { leaving: leaving.path, from, oldParts: () => glidingParts(leaving, child), newParts: () => glidingParts(next, child) })
   }
 
-  const push = (next: Page, state: Omit<Entry, 'index'>) => {
-    const here = entry()
-    history.replaceState({ ...here, scroll: scrollY } satisfies Entry, '')
-    history.pushState({ ...state, index: here.index + 1 } satisfies Entry, '', next.path)
+  const push = (next: Page, state: Omit<Entry, 'index' | 'scrolls'>) => {
+    history.pushState({ ...state, index: entry().index + 1 } satisfies Entry, '', next.path)
     show(next, 0)
   }
 
@@ -81,8 +82,7 @@ export function useNavigation(site: Site) {
   }
 
   const onPopState = useEffectEvent(() => {
-    const { index, scroll } = entry()
-    show(pageAt(site, location.pathname), scrolls.current.get(index) ?? scroll ?? 0)
+    show(pageAt(site, location.pathname), scrolls.current.get(entry().index) ?? 0)
   })
   useEffect(() => {
     history.scrollRestoration = 'manual'

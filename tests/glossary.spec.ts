@@ -172,6 +172,26 @@ test.describe('going back', () => {
     expect(await scrollTop(page)).toBe(150)
   })
 
+  test('a place that was left with Back or Forward survives a reload', async ({ page }) => {
+    await openWordFromHome(page)
+    await page.goBack()
+    await expectPage(page, 'glossary')
+    await page.goBack()
+    await expectPage(page, 'home')
+    await scrollPage(page, 250)
+    await page.goForward()
+    await expectPage(page, 'glossary')
+    await page.reload()
+    await clickWithoutScrolling(back(page))
+    await expectPage(page, 'home')
+    expect(await scrollTop(page)).toBe(250)
+    await page.goForward()
+    await expectPage(page, 'glossary')
+    await page.goForward()
+    await expectPage(page, 'word')
+    expect(await scrollTop(page)).toBe(90)
+  })
+
   test('after a direct visit, Back goes up one level, then another', async ({ page }) => {
     await page.goto('/glossary/deterministic')
     await back(page).click()
