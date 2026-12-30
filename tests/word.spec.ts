@@ -9,8 +9,7 @@ const prompt = (page: Page, name: string) => page.getByRole('listitem').filter({
 const copyOf = (page: Page, name: string) => page.getByRole('button', { name: `[copy] ${name}`, exact: true })
 const results = (picture: Locator) => picture.getByRole('status')
 
-/** The answers that a visitor sees below each question. */
-const answers = (page: Page) =>
+const visibleAnswers = (page: Page) =>
   pictureOf(ask(page))
     .getByRole('list')
     .evaluateAll((lists) =>
@@ -58,7 +57,7 @@ test.describe('pictures', () => {
     const names = ['Miso', 'Olive', 'Miso', 'Pepper', 'Luna']
     const status = results(pictureOf(ask(page)))
     const expectAsked = async (count: number, spoken: string) => {
-      await expect.poll(() => answers(page)).toEqual([Array(count).fill('4'), names.slice(0, count)])
+      await expect.poll(() => visibleAnswers(page)).toEqual([Array(count).fill('4'), names.slice(0, count)])
       await expect(ask(page)).toHaveText(count === 5 ? 'Start over' : 'Ask again')
       await expect(status).toHaveText(spoken)
       await expect(pictureOf(ask(page)).getByRole('listitem')).toHaveCount(2 * count)
@@ -104,9 +103,9 @@ test.describe('pictures', () => {
     await expect(ask(page)).toBeFocused()
     await expect(ask(page)).toHaveCSS('outline-style', 'solid')
     await page.keyboard.press('Enter')
-    await expect.poll(() => answers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
+    await expect.poll(() => visibleAnswers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
     await page.keyboard.press('Space')
-    await expect.poll(async () => (await answers(page))[1]).toHaveLength(4)
+    await expect.poll(async () => (await visibleAnswers(page))[1]).toHaveLength(4)
     await expect(ask(page)).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(bug(page)).toBeFocused()
@@ -132,10 +131,10 @@ test.describe('pictures', () => {
     }
 
     test('a finger works every picture', async ({ page }) => {
+      const insideTapAreaAbove = 7
       const button = await boxOf(ask(page))
-      // The top edge of the tap area, 7 px above the button.
-      await page.touchscreen.tap(button.x + button.width / 2, button.y - 7)
-      await expect.poll(() => answers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
+      await page.touchscreen.tap(button.x + button.width / 2, button.y - insideTapAreaAbove)
+      await expect.poll(() => visibleAnswers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
       await centered(slider(page))
       const top = await page.evaluate(() => scrollY)
       const box = await boxOf(slider(page))
@@ -207,7 +206,7 @@ test.describe('pictures', () => {
   test('with reduced motion, the pictures change at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     expect((await change(page)).filter(({ property }) => property !== 'color')).toEqual([])
-    expect(await answers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
+    expect(await visibleAnswers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
     await expect(results(pictureOf(slider(page)))).toHaveText(['14 of 20', '20 of 20'])
   })
 })
