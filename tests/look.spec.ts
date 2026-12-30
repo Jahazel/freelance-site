@@ -190,6 +190,7 @@ test.describe('icons', () => {
     await page.mouse.move(700, 500)
     for (const scroll of [0, 600]) {
       await scrollPage(page, scroll)
+      await expect(toTop(page)).toHaveCSS('opacity', scroll ? '1' : '0')
       await settled(page)
       for (const button of [back(page), theSwitch(page), ...(scroll ? [toTop(page)] : [])]) {
         const icon = button.locator('xpath=(self::*[.//*]|self::*[not(*)]/..)').locator('svg')

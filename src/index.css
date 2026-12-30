@@ -112,6 +112,48 @@
       transition: none;
     }
   }
+  .range {
+    appearance: none;
+    height: 44px;
+    background: none;
+    cursor: grab;
+    touch-action: pan-y;
+    --track: linear-gradient(90deg, var(--color-ring) var(--handle-at), var(--color-raised) var(--handle-at));
+    &:active {
+      cursor: grabbing;
+    }
+    &::-webkit-slider-runnable-track {
+      height: 14px;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    &::-moz-range-track {
+      height: 14px;
+      border-radius: 99px;
+      background: var(--track);
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 8px;
+      height: 20px;
+      margin-top: -3px;
+      border-radius: 3px;
+      background: var(--color-quiet);
+    }
+    &::-moz-range-thumb {
+      width: 8px;
+      height: 20px;
+      border: 0;
+      border-radius: 3px;
+      background: var(--color-quiet);
+    }
+    &:active::-webkit-slider-thumb {
+      background: var(--color-ink);
+    }
+    &:active::-moz-range-thumb {
+      background: var(--color-ink);
+    }
+  }
   /* A larger tap area. It does not move the text, because these links are inline. Logo links set py-0 and use ::before instead. */
   @media (pointer: coarse) {
     .link {

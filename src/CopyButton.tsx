@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 
-type Props = { email: string; address: RefObject<HTMLElement | null> }
+type Props = {
+  text: string
+  selectWhenBlocked: RefObject<HTMLElement | null>
+  label: string
+  copiedLabel: string
+  hiddenLabel: string
+  announcement: string
+  className: string
+}
 
-export function CopyButton({ email, address }: Props) {
+export function CopyButton({ text, selectWhenBlocked, label, copiedLabel, hiddenLabel, announcement, className }: Props) {
   const [copied, setCopied] = useState(false)
   const timer = useRef(0)
 
@@ -10,12 +18,12 @@ export function CopyButton({ email, address }: Props) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(email)
+      await navigator.clipboard.writeText(text)
       setCopied(true)
       window.clearTimeout(timer.current)
       timer.current = window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      if (address.current) window.getSelection()?.selectAllChildren(address.current)
+      if (selectWhenBlocked.current) window.getSelection()?.selectAllChildren(selectWhenBlocked.current)
     }
   }
 
@@ -27,17 +35,18 @@ export function CopyButton({ email, address }: Props) {
       <button
         type="button"
         onClick={copy}
-        className="relative inline-grid cursor-pointer justify-items-start whitespace-nowrap text-quiet transition-[color,scale] duration-150 ease-out select-none before:absolute before:-inset-x-2 before:-inset-y-2.5 active:scale-97 hover:text-ink still:transition-colors still:active:scale-100"
+        className={`relative cursor-pointer whitespace-nowrap text-quiet transition-[color,scale] duration-150 ease-out select-none before:absolute active:scale-97 hover:text-ink still:transition-colors still:active:scale-100 ${className}`}
       >
         <span data-shown={!copied} className={face}>
-          Copy<span className="sr-only"> email address</span>
+          {label}
+          <span className="sr-only"> {hiddenLabel}</span>
         </span>
         <span aria-hidden="true" data-shown={copied} className={`text-ink ${face}`}>
-          Copied
+          {copiedLabel}
         </span>
       </button>
       <span role="status" className="sr-only">
-        {copied ? 'Email address copied' : ''}
+        {copied ? announcement : ''}
       </span>
     </>
   )
