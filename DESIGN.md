@@ -1,6 +1,6 @@
 # Design rules
 
-The owner approved these rules on 2026-12-23, and more on 2026-12-29. A reason marked *inferred* is the agent's reading, because the owner gave none. The comment under a rule holds the owner's own words.
+The owner approved these rules on 2026-12-23, and more on 2026-12-29 and 2026-12-30. A reason marked *inferred* is the agent's reading, because the owner gave none. The comment under a rule holds the owner's own words.
 
 Full detail for the first design: [brief](docs/design/research/portfolio/brief.md) and [motion spec](docs/design/research/portfolio/motion.md). For the glossary, the icons, and the spacing: [brief](docs/design/research/glossary/brief.md) and [motion spec](docs/design/research/glossary/motion.md).
 
@@ -24,9 +24,12 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 
 ## Spacing & layout
 
-- **All text and pictures start on the same left line, on every page.** The Back pill is the only part that moves to the middle.
+- **All text and pictures start on the same left line, on every page.** The Back pill is the only part that moves to the middle. The only exception is a glossary word page.
   Why: *inferred:* one line makes parts of different widths look like one page.
   <!-- 2026-12-23: "left edge" -->
+- **A glossary word page is one column in the middle of the page, 672 px wide. The text, the diagram boxes, and the prompts all have that width. Each caption is centered below its box.** Inside a box, the diagram keeps its own size, in the middle.
+  Why: *inferred, approved by the owner:* text and diagrams of different widths look unrelated.
+  <!-- 2026-12-30: "I dont like how the text looks in position to the diagrams"; "I want it similar like this", with shedsgns.me/radius; "672 iteration is fine" -->
 - **Each home page section after the intro starts with a thin line (`#222222`, or `#e4e4e4` in light mode) and a grey label.**
   Why: *inferred:* it separates sections without headings, boxes, or backgrounds.
   <!-- 2026-12-23: "I kind of want it to look similar to this" -->
@@ -53,6 +56,9 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 - **Every page inside the site opens the same way: the name that was clicked glides to the title, the old page fades out, and the content rises.** Back plays it in reverse, without the rise.
   Why: all pages feel like one site.
   <!-- 2026-12-29: "I want it to do the same thing when you click the glossary tab. Then also when you click the word" -->
+- **A button that appears or leaves with a page change fades together with that page, never before it.**
+  Why: Home was almost fully visible before its page, and that felt abrupt.
+  <!-- 2026-12-30: "I dont like how abrupt the home button appears. Make it smooth." -->
 
 ## Interaction
 
@@ -68,6 +74,9 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 - **Never show two buttons that go to the same place.** Home shows only on a page where Back goes somewhere other than the home page.
   Why: Back already does that job.
   <!-- 2026-12-29: "We don't need the home on the glossary page, since the arrow already takes me back to main page" -->
+- **Each word on the glossary has its own small picture. When the visitor points at it, the picture acts out the meaning.** For Deterministic, the top row gives a new result and the bottom row stays the same.
+  Why: *inferred, approved by the owner:* the hover teaches something, and does not only decorate.
+  <!-- 2026-12-30: "I like run again iteration" -->
 
 ## Copy
 
@@ -83,6 +92,9 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 - **A glossary word starts with its basic, traditional definition in one plain sentence. Short sections with pictures explain it after that.**
   Why: the owner uses it as a refresher, and learns best visually.
   <!-- 2026-12-29: "just give a basic traditional definition"; "Remember that I learn best visually" -->
+- **A word page first shows what the word means, with an everyday example. Advice about agents comes after that.**
+  Why: *inferred, approved by the owner:* a reader cannot use advice about a word they do not understand yet.
+  <!-- 2026-12-30: "I meant how its explained in the whole page" -->
 - **Never invent results, numbers, or quotes.** Show another person's words or numbers only with that person's approval.
   Why: *inferred:* a visitor must be able to trust every claim.
   <!-- 2026-12-22: "Do not invent testimonials, results, or clients." -->
