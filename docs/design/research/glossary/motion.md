@@ -43,10 +43,12 @@ Text links do not change. The portfolio motion spec covers them. Its rows for th
 
 ## For the build
 
+These notes are from before the build. The prototype is deleted now, and stays in the git history at `4a3f96b`.
+
 - `BackTitle` and `BackArrow` in `src/project/` become the prototype's `TitleBar.tsx` and `Icon.tsx`, on the DrillMap page too.
 - The switch leaves the intro. `Corner.tsx` holds it, with Home, outside the part of the page that fades.
 - `scale.css` holds the spacing values. Its rules for the home page sections exist only because the prototype cannot change `src/`. In the build, put the values in those parts.
-- `src/swap.ts` assumes one gliding name. With two levels, clear the old names before each change, and use `midway().places` only when the same name turns around. `prototypes/glossary/screen.tsx` shows both.
+- `src/swap.ts` assumes one gliding name. With two levels, clear the old names before each change, and use `midway().places` only when the same name turns around. It does both now.
 - A name that takes two lines in its tile needs `width: auto; height: auto` on `::view-transition-new(project-title)`, or its letters stretch.
 
 ## Known limits
