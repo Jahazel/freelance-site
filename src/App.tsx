@@ -4,12 +4,16 @@ import { Activity } from './activity/Activity'
 import type { Week } from './activity/weeks'
 import { Contact } from './Contact'
 import type { Content, Project } from './content'
+import { Corner } from './Corner'
 import { head } from './head'
 import { Intro } from './Intro'
 import { ProjectPage } from './project/ProjectPage'
+import { SectionLines } from './SectionLines'
 import { midway, swap, type Midway } from './swap'
 import { useTheme } from './theme/useTheme'
 import { Work } from './Work'
+
+const HOME_SECTIONS = ['work', 'activity', 'contact']
 
 type HomeEntry = { scroll: number }
 type ProjectEntry = { fromHome: true }
@@ -81,7 +85,10 @@ export function App({ content, weeks, base = '/' }: Props) {
 
   return (
     <div className="overflow-x-clip">
-      <main className="mx-auto max-w-[868px] px-[max(1.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-16 pb-24 text-sm leading-[calc(22/14)] tracking-[-0.005em] sm:pt-28">
+      <Corner theme={theme} toggle={toggle} enters={!moved && !project} />
+      <main
+        className={`mx-auto max-w-[calc(820px+2*var(--spacing-side))] px-[max(var(--spacing-side),env(safe-area-inset-left),env(safe-area-inset-right))] pt-[max(var(--spacing-page),calc(env(safe-area-inset-top)+var(--spacing-section)))] text-sm leading-[calc(22/14)] tracking-[-0.005em] ${project ? 'pb-end' : 'pb-section'}`}
+      >
         <div
           key={project?.slug ?? 'home'}
           data-page
@@ -96,7 +103,8 @@ export function App({ content, weeks, base = '/' }: Props) {
             <ProjectPage project={project} onBack={back} />
           ) : (
             <>
-              <Intro profiles={content.profiles} theme={theme} toggle={toggle} />
+              <SectionLines ids={HOME_SECTIONS} />
+              <Intro profiles={content.profiles} />
               <Work projects={projects} pathOf={pathOf} onOpen={open} />
               <Activity weeks={weeks} fills={!moved && !still} theme={theme} />
               <Contact email={content.email} />

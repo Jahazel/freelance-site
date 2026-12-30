@@ -15,7 +15,7 @@ export function Work({ projects, pathOf, onOpen }: Props) {
 
   return (
     <Section id="work" title="Work">
-      <ul className="grid gap-y-3.5">
+      <ul className="grid gap-y-label">
         {projects.map((project) => (
           <li key={project.slug} data-project={project.name} className="@container">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 @min-[16rem]:flex-nowrap">
@@ -36,7 +36,7 @@ export function Work({ projects, pathOf, onOpen }: Props) {
                 {project.date}
               </p>
             </div>
-            <p className="mt-1 max-w-text text-pretty text-quiet">{project.short}</p>
+            <p className="mt-tight max-w-text text-pretty text-quiet">{project.short}</p>
           </li>
         ))}
       </ul>

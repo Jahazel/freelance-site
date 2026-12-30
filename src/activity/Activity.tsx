@@ -172,7 +172,7 @@ export function Activity({ weeks, fills, theme }: { weeks: Week[]; fills: boolea
   return (
     <Section id="activity" title="Activity">
       <Grid weeks={weeks} fills={fills} theme={theme} />
-      <div className="mt-3.5 flex flex-wrap justify-between gap-x-6 gap-y-1 text-quiet">
+      <div className="mt-label flex flex-wrap justify-between gap-x-6 gap-y-tight text-quiet">
         <Total weeks={weeks} time="year" className="max-sm:hidden" />
         <Total weeks={weeks.slice(-PHONE_WEEKS)} time="6 months" className="sm:hidden" />
         <Guide />

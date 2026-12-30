@@ -5,7 +5,9 @@ export type Theme = 'dark' | 'light'
 const root = document.documentElement
 const read = (): Theme => (root.dataset.theme === 'light' ? 'light' : 'dark')
 
-export function useTheme() {
+export type ThemeProps = { theme: Theme; toggle: () => void }
+
+export function useTheme(): ThemeProps {
   const [theme, setTheme] = useState(read)
   const toggle = useCallback(() => {
     const next = read() === 'light' ? 'dark' : 'light'

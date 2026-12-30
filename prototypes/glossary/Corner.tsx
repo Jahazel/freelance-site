@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import type { ThemeProps } from '../../src/theme/ThemeButton'
+import type { ThemeProps } from '../../src/theme/useTheme'
 import { Icon } from './Icon'
 import { OpenLink } from './OpenLink'
 

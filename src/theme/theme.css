@@ -14,8 +14,6 @@
 @property --color-level-3 { syntax: '<color>'; inherits: true; initial-value: #48a8e8; }
 @property --color-level-4 { syntax: '<color>'; inherits: true; initial-value: #c2e5ff; }
 
-@property --phase { syntax: '<number>'; inherits: true; initial-value: 0; }
-
 html {
   color-scheme: dark;
   transition-property:

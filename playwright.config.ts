@@ -7,7 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'list' : 'line',
-  use: { baseURL: `http://127.0.0.1:${port}`, ...devices['Desktop Chrome'] },
+  use: { baseURL: `http://127.0.0.1:${port}`, ...devices['Desktop Chrome'], launchOptions: { args: ['--font-render-hinting=none'] } },
   webServer: {
     command: `vite build --mode test && vite preview --mode test --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}/`,

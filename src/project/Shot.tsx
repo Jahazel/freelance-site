@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { Shot as ShotData } from '../content'
 
-export function Shot({ shot }: { shot: ShotData }) {
+export function Shot({ id, shot }: { id?: string; shot: ShotData }) {
   const [failed, setFailed] = useState(false)
   return (
-    <figure>
+    <figure id={id}>
       <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-raised sm:aspect-[1.4]">
         {failed ? (
           <span className="place-self-center p-6 text-center text-balance">{shot.alt}</span>
@@ -22,7 +22,7 @@ export function Shot({ shot }: { shot: ShotData }) {
           </picture>
         )}
       </div>
-      <figcaption className="mt-3 text-quiet">{shot.caption}</figcaption>
+      <figcaption className="mt-label text-quiet">{shot.caption}</figcaption>
     </figure>
   )
 }
