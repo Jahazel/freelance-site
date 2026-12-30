@@ -5,6 +5,7 @@ const port = 4174
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
+  workers: '100%',
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'list' : 'line',
   use: { baseURL: `http://127.0.0.1:${port}`, ...devices['Desktop Chrome'], launchOptions: { args: ['--font-render-hinting=none'] } },

@@ -37,6 +37,9 @@ test.describe('text and links', () => {
         'Work',
         'DrillMapAugust 2026',
         'A study app for the LSAT, the law school entrance exam.',
+        'Notes',
+        'Glossary1 word',
+        'Useful words, explained simply.',
         'Activity',
         `${sum(weeks).toLocaleString('en-US')} contributions on GitHub in the past year`,
         `${sum(weeks.slice(-PHONE_WEEKS)).toLocaleString('en-US')} contributions on GitHub in the past 6 months`,
@@ -71,7 +74,8 @@ test.describe('text and links', () => {
     const drillmap = page.getByRole('link', { name: 'DrillMap', exact: true })
     await expect(drillmap).toHaveAttribute('href', '/drillmap')
     await expect(drillmap).not.toHaveAttribute('target', /.*/)
-    await expect(page.getByRole('link')).toHaveCount(Object.keys(outside).length + 2)
+    await expect(page.getByRole('link', { name: 'Glossary', exact: true })).toHaveAttribute('href', '/glossary')
+    await expect(page.getByRole('link')).toHaveCount(Object.keys(outside).length + 3)
   })
 
   test('the DrillMap name opens its page, also while the home page is still appearing', async ({ page }) => {
@@ -320,7 +324,6 @@ test.describe('layout', () => {
 
 test.describe('approved screenshots', () => {
   const heights = { desktop: 900, tablet: 1024, mobile: 844 }
-  const missingNotesHeight = { desktop: 127, tablet: 127, mobile: 119 }
 
   for (const scheme of ['dark', 'light'] as const) {
     for (const name of ['desktop', 'tablet', 'mobile'] as const) {
@@ -328,9 +331,8 @@ test.describe('approved screenshots', () => {
         const page = await openLike(browser, scheme, name, heights[name])
         await page.goto('/')
         await page.waitForTimeout(LOAD_MOTION_MS)
-        const without = { y: (await page.locator('#activity').boundingBox())!.y, height: missingNotesHeight[name] }
         const shot = info.outputPath(`home-${scheme}-${name}.png`)
-        expect(await differs(page, `${scheme}/home-${name}`, shot, { without })).toBeLessThan(ALLOWED_SHARE)
+        expect(await differs(page, `${scheme}/home-${name}`, shot)).toBeLessThan(ALLOWED_SHARE)
         await page.context().close()
       })
     }

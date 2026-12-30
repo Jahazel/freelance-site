@@ -1,42 +1,35 @@
-import { useEffect, type MouseEvent } from 'react'
-import type { Project } from './content'
+import { useEffect } from 'react'
+import { PageRow } from './PageRow'
+import type { Page, Site } from './pages'
 import { Section } from './Section'
 
-const isPlainClick = (event: MouseEvent) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+type Props = { pages: Site['projects']; onOpen: (page: Page) => void }
 
-type Props = { projects: Project[]; pathOf: (project: Project) => string; onOpen: (project: Project) => void }
-
-export function Work({ projects, pathOf, onOpen }: Props) {
+export function Work({ pages, onOpen }: Props) {
   useEffect(() => {
     const phone = !matchMedia('(min-width: 640px)').matches
-    for (const { shots } of projects) if (shots[0]) new Image().src = phone ? shots[0].phone : shots[0].wide
-  }, [projects])
+    for (const { project } of pages) {
+      const [first] = project.shots
+      if (first) new Image().src = phone ? first.phone : first.wide
+    }
+  }, [pages])
 
   return (
     <Section id="work" title="Work">
       <ul className="grid gap-y-label">
-        {projects.map((project) => (
-          <li key={project.slug} data-project={project.name} className="@container">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 @min-[16rem]:flex-nowrap">
-              <h3 data-glide="title" className="min-w-0 font-semibold text-pretty wrap-anywhere">
-                <a
-                  className="link"
-                  href={pathOf(project)}
-                  onClick={(event) => {
-                    if (!isPlainClick(event)) return
-                    event.preventDefault()
-                    onOpen(project)
-                  }}
-                >
-                  <span className="link-text">{project.name}</span>
-                </a>
-              </h3>
-              <p data-glide="date" className="shrink-0 whitespace-nowrap text-quiet">
-                {project.date}
-              </p>
-            </div>
-            <p className="mt-tight max-w-text text-pretty text-quiet">{project.short}</p>
+        {pages.map((page) => (
+          <li key={page.path}>
+            <PageRow
+              href={page.path}
+              onOpen={() => onOpen(page)}
+              name={page.project.name}
+              detail={
+                <p data-glide="date" className="shrink-0 whitespace-nowrap text-quiet">
+                  {page.project.date}
+                </p>
+              }
+              short={page.project.short}
+            />
           </li>
         ))}
       </ul>

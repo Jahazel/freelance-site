@@ -14,3 +14,7 @@ Stack: React, TypeScript, Vite, and Tailwind CSS.
 | `npm run preview` | Serve the built site |
 | `npm run lint` | Run the linter |
 | `npm test` | Build the site and run the browser tests in `tests/` |
+
+## Add a word to the glossary
+
+Add it to `TERMS` in `src/glossary/terms.ts`. The build makes its page at `/glossary/<slug>`, with its own title and description.

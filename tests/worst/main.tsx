@@ -3,6 +3,7 @@ import { ACTIVITY } from '../../src/activity/weeks'
 import { App } from '../../src/App'
 import { CONTENT, type Project, type Shot } from '../../src/content'
 import '../../src/index.css'
+import { chosenTerms } from './terms'
 
 const last = ACTIVITY.at(-1)?.at(-1)?.date
 const quiet = ACTIVITY.map((week) =>
@@ -57,6 +58,7 @@ createRoot(document.getElementById('root')!).render(
         { ...placeholder('Bo', 'bo'), story: ['Test.'], shots: [missing('One picture', 'One picture')] },
         { ...placeholder('Đặng Phở & Bánh Mì 王秀英', 'pho'), story: ['Test project with no pictures yet.'] },
       ],
+      terms: chosenTerms(),
     }}
     weeks={quiet}
   />,
