@@ -2,12 +2,23 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!
 const slider = (page: Page) => page.getByRole('slider', { name: 'commits', exact: true })
-const rule = (page: Page, name: string) => page.getByRole('group', { name: 'Version of the rule' }).getByRole('button', { name, exact: true })
+const ask = (page: Page) => page.getByRole('button', { name: /^(Ask again|Start over)$/ })
 const bug = (page: Page) => page.getByRole('switch', { name: 'Fix the bug' })
 const pictureOf = (control: Locator) => control.locator('xpath=ancestor::figure')
 const prompt = (page: Page, name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
 const copyOf = (page: Page, name: string) => page.getByRole('button', { name: `[copy] ${name}`, exact: true })
 const results = (picture: Locator) => picture.getByRole('status')
+
+/** The answers that a visitor sees below each question. */
+const answers = (page: Page) =>
+  pictureOf(ask(page))
+    .getByRole('list')
+    .evaluateAll((lists) =>
+      lists.map((list) =>
+        [...list.querySelectorAll('span')].flatMap((part) => (part.textContent && getComputedStyle(part).opacity === '1' ? [part.textContent] : [])),
+      ),
+    )
+const centered = (control: Locator) => control.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
 
 const NAME = 'Move the rule into code'
 const TEXT = 'Make formatting deterministic. Take the rule out of AGENTS.md and put it in a commit hook.'
@@ -25,6 +36,7 @@ test.describe('pictures', () => {
   test('a mouse works every picture, and a screen reader can read each result', async ({ page }) => {
     const commits = pictureOf(slider(page))
     await expect(results(commits)).toHaveText(['7 of 10', '10 of 10'])
+    await centered(slider(page))
     const box = await boxOf(slider(page))
     const middle = box.y + box.height / 2
     await page.mouse.move(box.x + box.width / 2, middle)
@@ -34,26 +46,42 @@ test.describe('pictures', () => {
     await expect(slider(page)).toHaveValue('20')
     await expect(results(commits)).toHaveText(['14 of 20', '20 of 20'])
 
-    const rules = pictureOf(rule(page, 'Ask'))
-    await expect(rule(page, 'Shout')).toHaveAttribute('aria-pressed', 'true')
-    for (const [name, text, result] of [
-      ['Ask', 'Format the code before every commit.', 'Followed 3 of 5 times'],
-      ['Script', 'npm run format', 'Followed 5 of 5 times'],
-      ['Shout', 'ALWAYS format the code before EVERY commit. This is MANDATORY.', 'Followed 4 of 5 times'],
-    ]) {
-      await rule(page, name).click()
-      await expect(rule(page, name)).toHaveAttribute('aria-pressed', 'true')
-      await expect(rules.locator('[aria-pressed="true"]')).toHaveCount(1)
-      await expect(rules.getByText(text, { exact: true })).toBeVisible()
-      await expect(results(rules)).toHaveText(result)
-    }
-
     await expect(pictureOf(bug(page)).getByText('= −10')).toHaveCount(3)
     await bug(page).click()
     await expect(bug(page)).toBeChecked()
     await expect(results(pictureOf(bug(page))).getByText('= 30')).toHaveCount(3)
     await bug(page).click()
     await expect(pictureOf(bug(page)).getByText('= −10')).toHaveCount(3)
+  })
+
+  test('Ask again adds one answer to each side, and after five it starts over', async ({ page }) => {
+    const names = ['Miso', 'Olive', 'Miso', 'Pepper', 'Luna']
+    const status = results(pictureOf(ask(page)))
+    const expectAsked = async (count: number, spoken: string) => {
+      await expect.poll(() => answers(page)).toEqual([Array(count).fill('4'), names.slice(0, count)])
+      await expect(ask(page)).toHaveText(count === 5 ? 'Start over' : 'Ask again')
+      await expect(status).toHaveText(spoken)
+      await expect(pictureOf(ask(page)).getByRole('listitem')).toHaveCount(2 * count)
+    }
+    await expectAsked(2, 'Asked 2 times. Calculator: 4. AI model: Olive.')
+    for (const [count, spoken] of [
+      [3, 'Asked 3 times. Calculator: 4. AI model: Miso.'],
+      [4, 'Asked 4 times. Calculator: 4. AI model: Pepper.'],
+      [5, 'Asked 5 times. Calculator: 4. AI model: Luna.'],
+      [1, 'Asked once. Calculator: 4. AI model: Miso.'],
+      [2, 'Asked 2 times. Calculator: 4. AI model: Olive.'],
+    ] as const) {
+      await ask(page).click()
+      await expectAsked(count, spoken)
+    }
+  })
+
+  test('Ask again never changes the size of its picture', async ({ page }) => {
+    const before = await boxOf(pictureOf(ask(page)))
+    for (let press = 0; press < 4; press++) {
+      await ask(page).click()
+      expect(await boxOf(pictureOf(ask(page)))).toEqual(before)
+    }
   })
 
   test('the marks show the same result as the words', async ({ page }) => {
@@ -70,24 +98,26 @@ test.describe('pictures', () => {
   })
 
   test('a keyboard works every picture', async ({ page }) => {
-    await slider(page).focus()
-    await page.keyboard.press('ArrowRight')
-    await expect(slider(page)).toHaveValue('11')
-    await page.keyboard.press('Home')
-    await expect(results(pictureOf(slider(page)))).toHaveText(['1 of 1', '1 of 1'])
+    await ask(page).focus()
+    await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
-    await expect(rule(page, 'Ask')).toBeFocused()
-    await expect(rule(page, 'Ask')).toHaveCSS('outline-style', 'solid')
+    await expect(ask(page)).toBeFocused()
+    await expect(ask(page)).toHaveCSS('outline-style', 'solid')
     await page.keyboard.press('Enter')
-    await expect(rule(page, 'Ask')).toHaveAttribute('aria-pressed', 'true')
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
+    await expect.poll(() => answers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
     await page.keyboard.press('Space')
-    await expect(rule(page, 'Script')).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(async () => (await answers(page))[1]).toHaveLength(4)
+    await expect(ask(page)).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(bug(page)).toBeFocused()
     await page.keyboard.press('Space')
     await expect(bug(page)).toBeChecked()
+    await page.keyboard.press('Tab')
+    await expect(slider(page)).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(slider(page)).toHaveValue('11')
+    await page.keyboard.press('Home')
+    await expect(results(pictureOf(slider(page)))).toHaveText(['1 of 1', '1 of 1'])
   })
 
   test.describe('on a touch screen', () => {
@@ -102,22 +132,28 @@ test.describe('pictures', () => {
     }
 
     test('a finger works every picture', async ({ page }) => {
+      const button = await boxOf(ask(page))
+      // The top edge of the tap area, 7 px above the button.
+      await page.touchscreen.tap(button.x + button.width / 2, button.y - 7)
+      await expect.poll(() => answers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
+      await centered(slider(page))
+      const top = await page.evaluate(() => scrollY)
       const box = await boxOf(slider(page))
       expect(box.height).toBeGreaterThanOrEqual(44)
       const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
       await swipe(page, start, { x: box.width / 2, y: 0 })
       await expect(slider(page)).toHaveValue('20')
-      expect(await page.evaluate(() => scrollY)).toBe(0)
-      await rule(page, 'Script').tap()
-      await expect(rule(page, 'Script')).toHaveAttribute('aria-pressed', 'true')
+      expect(await page.evaluate(() => scrollY)).toBe(top)
       await bug(page).tap()
       await expect(bug(page)).toBeChecked()
     })
 
     test('a vertical swipe on the slider scrolls the page', async ({ page }) => {
+      await centered(slider(page))
+      const top = await page.evaluate(() => scrollY)
       const box = await boxOf(slider(page))
       await swipe(page, { x: box.x + box.width * 0.8, y: box.y + box.height / 2 }, { x: 0, y: -250 })
-      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(150)
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 150)
     })
   })
 
@@ -152,7 +188,7 @@ test.describe('pictures', () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '20')
       input.dispatchEvent(new Event('input', { bubbles: true }))
     })
-    await rule(page, 'Script').evaluate((button) => (button as HTMLElement).click())
+    await ask(page).evaluate((button) => (button as HTMLElement).click())
     await bug(page).evaluate((button) => (button as HTMLElement).click())
     await expect(slider(page)).toHaveValue('20')
     return page.evaluate(() =>
@@ -163,7 +199,7 @@ test.describe('pictures', () => {
     )
   }
 
-  test('the marks, the pill, and the knob move for 300 ms', async ({ page }) => {
+  test('the marks, the answers, and the knob move for 300 ms', async ({ page }) => {
     const running = await change(page)
     for (const property of ['opacity', 'scale', 'translate']) expect(running).toContainEqual({ property, ms: 300 })
   })
@@ -171,6 +207,7 @@ test.describe('pictures', () => {
   test('with reduced motion, the pictures change at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     expect((await change(page)).filter(({ property }) => property !== 'color')).toEqual([])
+    expect(await answers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
     await expect(results(pictureOf(slider(page)))).toHaveText(['14 of 20', '20 of 20'])
   })
 })
@@ -229,6 +266,74 @@ test.describe('prompts', () => {
   }
 })
 
+test.describe('one column', () => {
+  const edges = (page: Page, parts: string) =>
+    page.locator(parts).evaluateAll((all) =>
+      all.map((part) => {
+        const { left, right } = part.getBoundingClientRect()
+        return [left, right].map((edge) => Math.round(edge * 10) / 10)
+      }),
+    )
+  const PARTS = 'article > p, article section > h2, article section > div > p, article figure > div, #prompts ul'
+
+  for (const [width, text, isFull] of [
+    [320, '100%', false],
+    [390, '100%', false],
+    [390, '200%', false],
+    [768, '100%', true],
+    [1440, '100%', true],
+    [2560, '100%', true],
+  ] as const) {
+    test(`at ${width}px with ${text} text, text, pictures, and prompts have the same edges in the middle`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      for (const word of ['Deterministic', 'Retrieval-augmented generation (RAG)']) {
+        if (word === 'Deterministic') await page.goto('/glossary/deterministic')
+        else await openWorst(page, word)
+        await page.addStyleTag({ content: `html { font-size: ${text} !important }` })
+        await page.waitForFunction(() => document.getAnimations().length === 0)
+        const found = await edges(page, PARTS)
+        expect(found.length).toBeGreaterThan(8)
+        const [left, right] = found[0]
+        for (const part of found) expect(part).toEqual([left, right])
+        if (isFull) expect(right - left).toBe(672)
+        else expect(left).toBe(text === '200%' ? 48 : 24)
+        const visible = await page.evaluate(() => document.body.getBoundingClientRect().width)
+        expect(Math.abs(left - (visible - right))).toBeLessThanOrEqual(0.2)
+      }
+    })
+  }
+
+  test('each caption is centered below its picture', async ({ page }) => {
+    await page.goto('/glossary/deterministic')
+    const captions = await page.locator('figure').evaluateAll((figures) =>
+      figures.map((figure) => {
+        const range = document.createRange()
+        range.selectNodeContents(figure.querySelector('figcaption')!)
+        const [text, box] = [range.getBoundingClientRect(), figure.firstElementChild!.getBoundingClientRect()]
+        return { below: Math.round(text.top - box.bottom), off: Math.abs(text.left + text.right - box.left - box.right) / 2 }
+      }),
+    )
+    expect(captions).toHaveLength(4)
+    for (const { below, off } of captions) {
+      expect(below).toBeGreaterThanOrEqual(12)
+      expect(below).toBeLessThan(20)
+      expect(off).toBeLessThan(1)
+    }
+  })
+
+  test('the glossary, DrillMap, and the home page keep their width', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    for (const [path, part] of [
+      ['/glossary', 'article'],
+      ['/drillmap', 'article'],
+      ['/', 'main section'],
+    ]) {
+      await page.goto(path)
+      expect((await boxOf(page.locator(part).first())).width).toBe(820)
+    }
+  })
+})
+
 test.describe('missing parts', () => {
   test('a section with no picture or no caption leaves nothing empty', async ({ page }) => {
     await openWorst(page, 'Retrieval-augmented generation (RAG)')
@@ -238,6 +343,17 @@ test.describe('missing parts', () => {
     await expect(section('No caption').locator('figcaption')).toHaveCount(0)
     const [first, second] = [await boxOf(section('No picture yet')), await boxOf(section('No caption'))]
     expect(second.y - first.y - first.height).toBe(64)
+  })
+
+  test('the paragraphs of a section are 8 px apart, and all come before its picture', async ({ page }) => {
+    await openWorst(page, 'Retrieval-augmented generation (RAG)')
+    await page.waitForFunction(() => document.getAnimations().length === 0)
+    const section = page.locator('#long')
+    const [first, second, picture] = await Promise.all(
+      [section.getByText(/^The setting/), section.getByText('Code has nothing to interpret.'), section.locator('figure')].map(boxOf),
+    )
+    expect(second.y - first.y - first.height).toBe(8)
+    expect(picture.y - second.y - second.height).toBe(24)
   })
 
   test('a word shows only the parts it has', async ({ page }) => {

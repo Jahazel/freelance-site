@@ -12,14 +12,16 @@ const WORST: Term[] = [
       {
         id: 'long',
         title: 'Why a model that already knows a lot still needs to look things up before it answers you',
-        text: 'The setting is called experimental_dangerouslyAllowUnindexedRetrievalSources, and the full explanation lives at https://github.com/example-organization/retrieval-playground/blob/main/docs/architecture/decisions/0014-why-we-look-things-up-first.md.',
+        paragraphs: [
+          'The setting is called experimental_dangerouslyAllowUnindexedRetrievalSources, and the full explanation lives at https://github.com/example-organization/retrieval-playground/blob/main/docs/architecture/decisions/0014-why-we-look-things-up-first.md.',
+          'Code has nothing to interpret.',
+        ],
         picture: 'commits',
         caption:
           'The same question, asked twenty times, with and without a rule that tells the model to read the project files before it writes the answer.',
-        secondParagraph: 'Code has nothing to interpret.',
       },
-      { id: 'no-picture', title: 'No picture yet', text: 'Some words will have an explanation before they have a picture.' },
-      { id: 'no-caption', title: 'No caption', text: 'A picture can stand without one.', picture: 'steps' },
+      { id: 'no-picture', title: 'No picture yet', paragraphs: ['Some words will have an explanation before they have a picture.'] },
+      { id: 'no-caption', title: 'No caption', paragraphs: ['A picture can stand without one.'], picture: 'steps' },
     ],
     prompts: [
       {
@@ -36,7 +38,7 @@ const WORST: Term[] = [
     slug: 'flag',
     name: '--dangerously-skip-permissions',
     meaning: 'The agent acts without asking first.',
-    topics: [{ id: 'a', title: 'Only words', text: 'No picture and no prompt.' }],
+    topics: [{ id: 'a', title: 'Only words', paragraphs: ['No picture and no prompt.'] }],
     prompts: [],
   },
   { slug: 'nothing', name: 'Naïve RAG', meaning: 'A word saved for later.', topics: [], prompts: [] },

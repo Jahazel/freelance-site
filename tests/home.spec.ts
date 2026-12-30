@@ -332,7 +332,7 @@ test.describe('approved screenshots', () => {
         await page.goto('/')
         await page.waitForTimeout(LOAD_MOTION_MS)
         const shot = info.outputPath(`home-${scheme}-${name}.png`)
-        expect(await differs(page, `${scheme}/home-${name}`, shot)).toBeLessThan(ALLOWED_SHARE)
+        expect(await differs(page, `glossary/${scheme}/home-${name}`, shot)).toBeLessThan(ALLOWED_SHARE)
         await page.context().close()
       })
     }

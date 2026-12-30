@@ -85,40 +85,19 @@ test.describe('address', () => {
       [
         'Deterministic',
         'When the same input always gives the same result.',
-        'A rule is not a promise',
-        'A model reads a rule, then decides what to do with it. Usually it follows. Sometimes it doesn’t.',
-        'commits',
-        '10',
-        'In AGENTS.md',
-        'The model decides',
-        '7 of 10',
-        'In a script',
-        'Code runs it',
-        '10 of 10',
-        'Same rule, two places. Only one of them misses.',
-        'Louder is not stronger',
-        'Writing MANDATORY in capitals won’t fix that: a louder sentence is still a sentence to interpret.',
-        'AGENTS.md',
-        'ALWAYS format the code before EVERY commit. This is MANDATORY.',
-        'Ask',
-        'Shout',
-        'Script',
-        'Five commits for each version of the rule.',
-        'Code has nothing to interpret. It runs the same steps whichever model you use.',
-        'When to ask for it',
-        'Not every step should be deterministic. If you can write exact steps, script it. If it needs judgment, leave it to the agent.',
-        'Can you write exact steps for it?',
-        'Yes: Script',
-        'Is every image under 500 KB?',
-        'Does the PR title fit the format?',
-        'Add up today’s orders',
-        'No: Agent',
-        'Are the function names clear?',
-        'Which bugs should delay the release?',
-        'Write a friendly summary',
-        'One question sorts every step.',
-        'Not the same as correct',
-        'A deterministic script with a bug gives the same wrong answer every time.',
+        'Same in, same out',
+        'A calculator is deterministic. Type 2 + 2 and you get 4, today and next year.',
+        'An AI model usually isn’t. Ask it the same question twice and you can get two different answers.',
+        'Calculator',
+        '2 + 2',
+        '44444',
+        'AI model',
+        'Name my cat',
+        'MisoOliveMisoPepperLuna',
+        'Ask again',
+        'Each one gets the same question every time.',
+        'The same is not the same as correct',
+        'A script with a bug gives the same wrong answer every time. That does make the bug easier to find, because you can repeat it.',
         'run 1',
         '10 + 20',
         '= −10',
@@ -130,6 +109,31 @@ test.describe('address', () => {
         '= −10',
         'Fix the bug',
         'It repeats perfectly either way.',
+        'Why it matters with agents',
+        'Say you want your code formatted before every commit. You can write that rule in AGENTS.md, but the agent has to read it and decide to follow it. Usually it does. Sometimes it doesn’t, and writing MANDATORY in capitals won’t change that.',
+        'You can also put the rule in a commit hook, a script that runs by itself on every commit. The script doesn’t decide anything. It formats the code each time.',
+        'commits',
+        '10',
+        'In AGENTS.md',
+        'The model decides',
+        '7 of 10',
+        'In a script',
+        'Code runs it',
+        '10 of 10',
+        'Same rule, two places. Only one of them misses.',
+        'When to use it',
+        'If you can write down the exact steps, use a script. Formatting code and checking a file size both work this way.',
+        'If the step needs judgment, leave it to the agent. No script can tell you whether a paragraph is clear.',
+        'Can you write exact steps for it?',
+        'Yes: Script',
+        'Is every image under 500 KB?',
+        'Does the PR title fit the format?',
+        'Add up today’s orders',
+        'No: Agent',
+        'Are the function names clear?',
+        'Which bugs should delay the release?',
+        'Write a friendly summary',
+        'One question sorts every step.',
         'In a prompt',
         'Move the rule into code',
         'When the agent forgets to format',
@@ -605,7 +609,7 @@ test.describe('approved screenshots', () => {
           await expect(title(page)).toHaveText('Glossary')
           await page.mouse.move(0, 0)
           await settled(page)
-          const file = `${scheme}/${state}-${size}`
+          const file = `glossary/${scheme}/${state}-${size}`
           const shot = info.outputPath(`${state}-${scheme}-${size}.png`)
           expect(await differs(page, file, shot)).toBeLessThan(ALLOWED_SHARE)
           if (state === 'worst-glossary')
@@ -616,23 +620,20 @@ test.describe('approved screenshots', () => {
         })
       }
 
-      for (const { state, words, height } of [
-        { state: 'word', words: null, height: undefined },
-        { state: 'word-scrolled', words: null, height: heights[size] },
-        { state: 'worst-word', words: 'worst', height: undefined },
+      for (const { state, height } of [
+        { state: 'word', height: undefined },
+        { state: 'word-asked', height: 900 },
+        { state: 'word-scrolled', height: 900 },
       ]) {
         test(`${state} in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
-          const file = `${scheme}/${state}-${size}`
+          const file = `deterministic/${scheme}/${state}-${size}`
           const page = await openLike(browser, scheme, size, height ?? designHeight(file, size))
-          if (words) {
-            await page.goto('/tests/worst/')
-            await glossaryLink(page).click()
-            await page.getByRole('link', { name: /^Retrieval/ }).click()
-          } else await page.goto('/glossary/deterministic')
-          await expect(title(page)).toHaveText(words ? /^Retrieval/ : 'Deterministic')
+          await page.goto('/glossary/deterministic')
+          await expect(title(page)).toHaveText('Deterministic')
+          if (state === 'word-asked') for (let press = 0; press < 3; press++) await page.getByRole('button', { name: 'Ask again' }).click()
           await page.mouse.move(0, 0)
-          if (height) {
-            await scrollPage(page, 700)
+          if (state === 'word-scrolled') {
+            await scrollPage(page, 900)
             await expect(page.getByRole('button', { name: 'Back to top' })).toHaveCSS('opacity', '1')
           }
           await settled(page)
@@ -646,6 +647,7 @@ test.describe('approved screenshots', () => {
             expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(designHeight(file, size))
             parts.push(...(await page.locator('figure').all()))
           }
+          if (state === 'word-asked') parts.push(page.locator('figure').first())
           for (const part of parts) expect(await differs(page, file, shot, { area: await boxOf(part) })).toBeLessThan(ALLOWED_SHARE_OF_PART)
           if (!height)
             for (const text of await page.locator('#prompts li > :first-child').all())
