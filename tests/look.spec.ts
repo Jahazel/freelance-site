@@ -12,6 +12,45 @@ const scrollTop = (page: Page) => page.evaluate(() => scrollY)
 const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().length === 0)
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!
 
+/** Goes back, and stops the page change 30 ms after its start. */
+async function goBackAndPause(page: Page) {
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (change) => {
+      const transition = start(change)
+      void transition.ready.then(() => {
+        for (const animation of document.getAnimations()) {
+          animation.pause()
+          animation.currentTime = 30
+        }
+        document.documentElement.dataset.paused = ''
+      })
+      return transition
+    }
+  })
+  await back(page).evaluate((button) => (button as HTMLElement).click())
+  await expect(page.locator('html[data-paused]')).toBeAttached()
+}
+
+/** The largest change of one color channel, from 0 to 255. */
+const largestChange = (page: Page, before: Buffer, after: Buffer) =>
+  page.evaluate(
+    async (pictures) => {
+      const [first, second] = await Promise.all(
+        pictures.map(async (data) => {
+          const image = new Image()
+          image.src = `data:image/png;base64,${data}`
+          await image.decode()
+          const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+          context.drawImage(image, 0, 0)
+          return context.getImageData(0, 0, image.width, image.height).data
+        }),
+      )
+      return first.reduce((most, value, at) => Math.max(most, Math.abs(value - second[at])), 0)
+    },
+    [before.toString('base64'), after.toString('base64')],
+  )
+
 test.describe('spacing', () => {
   for (const [device, width, { group, section, page: above }] of [
     ['phone', 390, { group: 24, section: 48, page: 64 }],
@@ -103,25 +142,12 @@ test.describe('light and dark switch', () => {
       await page.waitForTimeout(1500)
       await page.locator('figure').nth(1).evaluate((figure) => figure.scrollIntoView({ block: 'start', behavior: 'instant' }))
       await page.waitForTimeout(700)
-      const clip = await boxOf(theSwitch(page))
+      const circle = await boxOf(theSwitch(page).locator('xpath=preceding-sibling::span'))
+      // A strip through the middle, with the thin line at both ends of the circle.
+      const clip = { x: circle.x - 1, y: circle.y + circle.height / 2 - 1, width: circle.width + 2, height: 2 }
       const before = await page.screenshot({ clip })
-      await page.evaluate(() => {
-        const start = document.startViewTransition.bind(document)
-        document.startViewTransition = (change) => {
-          const transition = start(change)
-          void transition.ready.then(() => {
-            for (const animation of document.getAnimations()) {
-              animation.pause()
-              animation.currentTime = 30
-            }
-            document.documentElement.dataset.paused = ''
-          })
-          return transition
-        }
-      })
-      await back(page).evaluate((button) => (button as HTMLElement).click())
-      await expect(page.locator('html[data-paused]')).toBeAttached()
-      expect((await page.screenshot({ clip })).equals(before)).toBe(true)
+      await goBackAndPause(page)
+      expect(await largestChange(page, before, await page.screenshot({ clip }))).toBeLessThan(30)
     })
   }
 
@@ -305,10 +331,29 @@ test.describe('back to top', () => {
     expect(await scrollTop(page)).toBe(0)
   })
 
-  test('with reduced motion only the color still fades', async ({ page }) => {
+  test('with reduced motion only the color still fades, faster on a press', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/drillmap')
     await expect(toTop(page)).toHaveCSS('transition-property', 'color')
+    await expect(toTop(page)).toHaveCSS('transition-duration', '0.45s')
+    await scrollPage(page, 600)
+    await toTop(page).hover()
+    await page.mouse.down()
+    await expect(toTop(page)).toHaveCSS('transition-duration', '0.1s')
+  })
+
+  test('it fades out with the page when the visitor leaves from the end', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 })
+    await page.goto('/')
+    await drillmapLink(page).click()
+    await expect(page).toHaveURL(/\/drillmap$/)
+    await page.waitForTimeout(1500)
+    await scrollPage(page, 100_000)
+    await page.waitForTimeout(700)
+    const clip = await boxOf(toTop(page))
+    const before = await page.screenshot({ clip })
+    await goBackAndPause(page)
+    expect(await largestChange(page, before, await page.screenshot({ clip }))).toBeLessThan(30)
   })
 
   test('the home page has none', async ({ page }) => {

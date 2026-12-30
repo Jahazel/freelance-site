@@ -9,7 +9,10 @@ function uncoverSwitch(page: HTMLElement) {
   if (!hole?.width) return
   const { left, top } = page.getBoundingClientRect()
   const radius = hole.width / 2
-  page.style.maskImage = `radial-gradient(circle ${radius}px at ${hole.left + radius - left}px ${hole.top + radius - top}px, transparent 98%, black)`
+  const lineAround = 1
+  page.style.maskImage = `radial-gradient(circle at ${hole.left + radius - left}px ${hole.top + radius - top}px, transparent ${radius + lineAround}px, black ${radius + lineAround + 1}px)`
+  // Back to top can be below the end of the page.
+  page.style.maskClip = 'no-clip'
 }
 
 let latest: ViewTransition | null = null

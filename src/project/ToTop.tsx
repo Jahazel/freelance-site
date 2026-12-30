@@ -35,7 +35,7 @@ export function ToTop() {
       aria-label="Back to top"
       inert={!scrolled}
       onClick={up}
-      className={`group/act fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-10 -translate-x-1/2 cursor-pointer rounded-full bg-pill p-[11px] text-quiet shadow-[0_0_0_1px_var(--color-line),0_8px_24px_var(--color-shade)] select-none [transition:opacity_300ms_ease,translate_300ms_ease,color_450ms_ease] hover:text-ink focus-visible:rounded-full active:text-ink active:[transition-duration:300ms,300ms,100ms] still:[transition:color_450ms_ease] ${
+      className={`group/act fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-10 -translate-x-1/2 cursor-pointer rounded-full bg-pill p-[11px] text-quiet shadow-[0_0_0_1px_var(--color-line),0_8px_24px_var(--color-shade)] select-none [transition:opacity_300ms_ease,translate_300ms_ease,color_450ms_ease] hover:text-ink focus-visible:rounded-full active:text-ink active:[transition-duration:300ms,300ms,100ms] still:[transition:color_450ms_ease] still:active:[transition-duration:100ms] ${
         scrolled ? '' : 'translate-y-2 opacity-0'
       }`}
     >
