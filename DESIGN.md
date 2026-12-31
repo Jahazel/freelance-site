@@ -27,9 +27,9 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 - **All text and pictures start on the same left line, on every page.** The Back pill is the only part that moves to the middle. The only exception is a glossary word page.
   Why: *inferred:* one line makes parts of different widths look like one page.
   <!-- 2026-12-23: "left edge" -->
-- **A glossary word page is one column in the middle of the page, 672 px wide. The text, the diagram boxes, and the prompts all have that width. Each caption is centered below its box.** Inside a box, the diagram keeps its own size, in the middle.
-  Why: *inferred, approved by the owner:* text and diagrams of different widths look unrelated.
-  <!-- 2026-12-30: "I dont like how the text looks in position to the diagrams"; "I want it similar like this", with shedsgns.me/radius; "672 iteration is fine" -->
+- **A glossary word page is one column in the middle of the page, 672 px wide. The text and the diagram boxes have that width. Only the prompts are wider: up to 960 px, centered on the same column. Each caption is centered below its box.** Inside a box, the diagram keeps its own size, in the middle. In a prompt row, the name, the prompt, and [copy] share one baseline.
+  Why: *inferred, approved by the owner:* text and diagrams of different widths look unrelated. The prompts are long, and in 672 px their lines are too short.
+  <!-- 2026-12-30: "I dont like how the text looks in position to the diagrams"; "I want it similar like this", with shedsgns.me/radius; "672 iteration is fine"; "I feel like the widths can be wider" and "I like wider 960", about the prompts -->
 - **Each home page section after the intro starts with a thin line (`#222222`, or `#e4e4e4` in light mode) and a grey label.**
   Why: *inferred:* it separates sections without headings, boxes, or backgrounds.
   <!-- 2026-12-23: "I kind of want it to look similar to this" -->
