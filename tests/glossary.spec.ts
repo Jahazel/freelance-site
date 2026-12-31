@@ -933,16 +933,24 @@ test.describe('approved screenshots', () => {
         })
       }
 
-      for (const { state, height } of [
-        { state: 'word', height: undefined },
-        { state: 'word-asked', height: 900 },
-        { state: 'word-scrolled', height: 900 },
+      for (const { state, folder, height } of [
+        { state: 'word', folder: 'prompt-width', height: undefined },
+        { state: 'worst-word', folder: 'prompt-width', height: undefined },
+        { state: 'word-asked', folder: 'deterministic', height: 900 },
+        { state: 'word-scrolled', folder: 'deterministic', height: 900 },
       ]) {
         test(`${state} in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {
-          const file = `deterministic/${scheme}/${state}-${size}`
+          const file = `${folder}/${scheme}/${state}-${size}`
           const page = await openLike(browser, scheme, size, height ?? designHeight(file, size))
-          await page.goto('/glossary/deterministic')
-          await expect(title(page)).toHaveText('Deterministic')
+          if (state === 'worst-word') {
+            await page.goto('/tests/worst/')
+            await glossaryLink(page).click()
+            await page.getByRole('link', { name: /^Retrieval-augmented/ }).click()
+            await expect(title(page)).toHaveText('Retrieval-augmented generation (RAG)')
+          } else {
+            await page.goto('/glossary/deterministic')
+            await expect(title(page)).toHaveText('Deterministic')
+          }
           if (state === 'word-asked') for (let press = 0; press < 3; press++) await page.getByRole('button', { name: 'Ask again' }).click()
           await page.mouse.move(0, 0)
           if (state === 'word-scrolled') {
@@ -956,15 +964,25 @@ test.describe('approved screenshots', () => {
           const abovePrompts = { x: 0, y: 0, width: WIDTHS[size], height: Math.min(prompts.y, height ?? Infinity) }
           expect(await differs(page, file, shot, { area: abovePrompts })).toBeLessThan(ALLOWED_SHARE)
           const parts = [back(page), theSwitch(page)]
+          const scrollbarWidensPromptsInPicture = size === 'tablet'
+          const comparesPrompts = !height && !scrollbarWidensPromptsInPicture
+          if (comparesPrompts) {
+            // The monospace font of each system moves the baseline of a prompt by up to 1 px more or less.
+            const onePixelEach = await page.locator('#prompts li').count()
+            const mine = await page.evaluate(() => document.documentElement.offsetHeight)
+            expect(Math.abs(mine - designHeight(file, size))).toBeLessThanOrEqual(onePixelEach)
+          }
           if (!height) {
-            expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(designHeight(file, size))
             parts.push(...(await page.locator('figure').all()))
           }
           if (state === 'word-asked') parts.push(page.locator('figure').first())
           for (const part of parts) expect(await differs(page, file, shot, { area: await boxOf(part) })).toBeLessThan(ALLOWED_SHARE_OF_PART)
-          if (!height)
-            for (const text of await page.locator('#prompts li > :first-child').all())
+          if (comparesPrompts) {
+            const explanations = await page.locator('#prompts li > :first-child').all()
+            const notMovedByPromptsAbove = size === 'mobile' ? explanations.slice(0, 1) : explanations
+            for (const text of notMovedByPromptsAbove)
               expect(await differs(page, file, shot, { area: await boxOf(text) })).toBeLessThan(ALLOWED_SHARE_OF_TEXT)
+          }
           await page.context().close()
         })
       }

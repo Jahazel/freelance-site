@@ -47,7 +47,7 @@ export function SectionLines({ ids }: { ids: string[] }) {
       {ids.map((id, index) => (
         <span
           key={id}
-          className={`h-px w-8 origin-right rounded-[1px] bg-ink group-data-ready/rail:[transition:scale_420ms_var(--ease-out),opacity_360ms_var(--ease-out)] still:transition-none! ${index === reading ? '' : 'scale-x-[0.4] opacity-25'}`}
+          className={`h-px w-section-lines origin-right rounded-[1px] bg-ink group-data-ready/rail:[transition:scale_420ms_var(--ease-out),opacity_360ms_var(--ease-out)] still:transition-none! ${index === reading ? '' : 'scale-x-[0.4] opacity-25'}`}
         />
       ))}
     </div>

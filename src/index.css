@@ -54,6 +54,7 @@
   --spacing-side: 1.5rem;
   --spacing-page: 4rem;
   --spacing-end: 6rem;
+  --spacing-section-lines: 2rem;
 }
 
 @media (width >= 40rem) {
