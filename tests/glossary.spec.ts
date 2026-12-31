@@ -11,6 +11,7 @@ const drillmapLink = (page: Page) => page.getByRole('link', { name: 'DrillMap', 
 const scrollTop = (page: Page) => page.evaluate(() => scrollY)
 const scrollPage = (page: Page, top: number) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top)
 const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().length === 0)
+type Area = { x: number; y: number; width: number; height: number }
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!
 const clickWithoutScrolling = (locator: Locator) => locator.evaluate((element) => (element as HTMLElement).click())
 
@@ -521,12 +522,310 @@ test.describe('page change', () => {
     }
   })
 
-  test('a tile fades to 70% under the mouse', async ({ page }) => {
+  const moveTo = (page: Page, ms: number) =>
+    page.evaluate((ms) => {
+      for (const animation of document.getAnimations()) {
+        animation.pause()
+        animation.currentTime = ms
+      }
+    }, ms)
+  const opacities = (page: Page) =>
+    page.evaluate(() => {
+      let home = 1
+      for (let part: Element | null = document.querySelector('[aria-label="Home"]'); part; part = part.parentElement)
+        home *= Number(getComputedStyle(part).opacity)
+      return {
+        home,
+        page: Number(getComputedStyle(document.querySelector('[data-page]')!).opacity),
+        oldPage: Number(getComputedStyle(document.documentElement, '::view-transition-old(project-page)').opacity),
+      }
+    })
+  const near = (a: number, b: number) => expect(Math.abs(a - b), `${a} and ${b}`).toBeLessThan(0.015)
+
+  test('Home fades in with the new page, and out with the old one in 320 ms', async ({ page }) => {
     await page.goto('/glossary')
-    const picture = wordLink(page).locator('> span').first()
-    await expect(picture).toHaveCSS('opacity', '1')
+    await pauseChanges(page, 0)
+    await clickWithoutScrolling(wordLink(page))
+    await paused(page, 1)
+    for (const [ms, atLeast, atMost] of [
+      [0, 0, 0.01],
+      [310, 0, 0.01],
+      [400, 0.1, 0.9],
+      [500, 0.1, 0.99],
+      [769, 0.99, 1],
+    ]) {
+      await moveTo(page, ms)
+      const now = await opacities(page)
+      near(now.home, now.page)
+      expect(now.home).toBeGreaterThanOrEqual(atLeast)
+      expect(now.home).toBeLessThanOrEqual(atMost)
+    }
+    await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()))
+    await settled(page)
+    await clickWithoutScrolling(back(page))
+    await paused(page, 2)
+    for (const ms of [0, 80, 160, 240, 319]) {
+      await moveTo(page, ms)
+      const now = await opacities(page)
+      near(now.home, now.oldPage)
+    }
+    near((await opacities(page)).home, 0)
+  })
+
+  /** The brightest pixel, from 0 to 255. Styles can say that a part is visible while Chrome does not draw it. */
+  const drawnBrightness = async (page: Page, area: Area) => {
+    const png = (await page.screenshot({ clip: area })).toString('base64')
+    return page.evaluate(async (png) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${png}`
+      await image.decode()
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      return Math.max(...context.getImageData(0, 0, image.width, image.height).data.filter((_, at) => at % 4 === 0))
+    }, png)
+  }
+
+  for (const width of [1440, 390]) {
+    test(`Home is drawn during the whole page change at ${width}px`, async ({ page }) => {
+      const PAPER = 14
+      const ICON = 125
+      await page.setViewportSize({ width, height: 700 })
+      await page.goto('/glossary')
+      await pauseChanges(page, 0)
+      const drawn = async () => (await drawnBrightness(page, await boxOf(homeButton(page))) - PAPER) / (ICON - PAPER)
+      await clickWithoutScrolling(wordLink(page))
+      await paused(page, 1)
+      for (const ms of [450, 550]) {
+        await moveTo(page, ms)
+        expect(Math.abs((await drawn()) - (await opacities(page)).home)).toBeLessThan(0.1)
+      }
+      await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()))
+      await settled(page)
+      expect(await drawn()).toBeGreaterThan(0.95)
+      await clickWithoutScrolling(back(page))
+      await paused(page, 2)
+      await moveTo(page, 80)
+      const { home } = await opacities(page)
+      expect(home).toBeGreaterThan(0.3)
+      expect(Math.abs((await drawn()) - home)).toBeLessThan(0.1)
+    })
+  }
+
+  test('on a phone, the background of Home and the switch is drawn while a word closes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 })
+    await page.goto('/glossary')
+    await scrollPage(page, 60)
+    await clickWithoutScrolling(wordLink(page))
+    await settled(page)
+    await scrollPage(page, 90)
+    await page.waitForTimeout(100)
+    await settled(page)
+    const { x, y, height } = await boxOf(page.locator('[data-above-page]'))
+    const besideHome = { x: x + 6, y: y + height / 2 - 2, width: 3, height: 4 }
+    const PILL = 22
+    expect(await drawnBrightness(page, besideHome)).toBe(PILL)
+    await pauseChanges(page, 0)
+    await clickWithoutScrolling(back(page))
+    await paused(page, 1)
+    expect(await drawnBrightness(page, besideHome)).toBe(PILL)
+  })
+
+  test('Home turns around from where it is, each time, and stays with its page', async ({ page }) => {
+    await page.goto('/glossary')
+    await pauseChanges(page, 0)
+    await clickWithoutScrolling(wordLink(page))
+    await paused(page, 1)
+    await moveTo(page, 420)
+    const opened = await opacities(page)
+    expect(opened.home).toBeGreaterThan(0.2)
+    expect(opened.home).toBeLessThan(0.8)
+
+    await clickWithoutScrolling(back(page))
+    await paused(page, 2)
+    for (const ms of [0, 100, 200, 319]) {
+      await moveTo(page, ms)
+      const now = await opacities(page)
+      near(now.home, opened.home * now.oldPage)
+    }
+
+    await moveTo(page, 100)
+    const closed = await opacities(page)
+    await page.goForward()
+    await paused(page, 3)
+    await moveTo(page, 0)
+    near((await opacities(page)).home, closed.home)
+    for (const ms of [0, 100, 200, 300, 449]) {
+      await moveTo(page, ms)
+      const now = await opacities(page)
+      near(now.home, now.page)
+    }
+  })
+
+  test('Home takes a click while it is still invisible', async ({ page }) => {
+    await page.goto('/glossary')
+    await pauseChanges(page, 0)
+    await clickWithoutScrolling(wordLink(page))
+    await paused(page, 1)
+    expect((await opacities(page)).home).toBeLessThan(0.01)
+    const { x, y, width, height } = await boxOf(homeButton(page))
+    await page.mouse.click(x + width / 2, y + height / 2)
+    await expectPage(page, 'home')
+  })
+
+  test('below 1024 px, the background of Home and the switch changes its width with Home', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 })
+    await page.goto('/glossary')
+    const width = async () => (await boxOf(page.locator('[data-above-page]'))).width
+    const narrow = await width()
+    await pauseChanges(page, 0)
+    await clickWithoutScrolling(wordLink(page))
+    await paused(page, 1)
+    await moveTo(page, 310)
+    expect(await width()).toBe(narrow)
+    await moveTo(page, 769)
+    const wide = await width()
+    const home = await boxOf(homeButton(page))
+    const background = await boxOf(page.locator('[data-above-page]'))
+    expect(background.x).toBeLessThan(home.x)
+    await moveTo(page, 500)
+    const reached = await width()
+    expect(reached).toBeGreaterThan(narrow + 2)
+    expect(reached).toBeLessThan(wide - 2)
+
+    await clickWithoutScrolling(back(page))
+    await paused(page, 2)
+    await moveTo(page, 0)
+    expect(Math.abs((await width()) - reached)).toBeLessThan(0.5)
+    await moveTo(page, 160)
+    expect(await width()).toBeGreaterThan(narrow + 1)
+    expect(await width()).toBeLessThan(reached - 1)
+    await moveTo(page, 319)
+    expect(Math.abs((await width()) - narrow)).toBeLessThan(0.5)
+  })
+
+  test('with reduced motion, Home appears and leaves at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/glossary')
+    await clickWithoutScrolling(wordLink(page))
+    expect((await opacities(page)).home).toBe(1)
+    await clickWithoutScrolling(back(page))
+    expect((await opacities(page)).home).toBe(0)
+  })
+})
+
+test.describe('the picture of Deterministic', () => {
+  const [CHECK, CROSS] = ['1', '0']
+  const RESULTS = ['11010', '10111', '01101', '11100']
+  const SAME = '11111'
+  const picture = (page: Page) => wordLink(page).locator('> span').first()
+  const rows = async (page: Page) => {
+    const marks = await picture(page).locator('svg').evaluateAll(
+      (drawings, [CHECK, CROSS]) =>
+        drawings.map((drawing) => {
+          const [dot, cross, check] = [...drawing.children].map((part) => Number(getComputedStyle(part).opacity))
+          if (dot === 0 && cross === 0 && check === 1) return CHECK
+          return dot === 0 && cross === 1 && check === 0 ? CROSS : 'stuck'
+        }),
+      [CHECK, CROSS],
+    )
+    return [marks.slice(0, 5).join(''), marks.slice(5).join('')]
+  }
+  const pointAway = (page: Page) => page.mouse.move(0, 0)
+
+  test('each time the mouse comes over the word, the top row shows its next result and keeps it', async ({ page }) => {
+    await page.goto('/glossary')
+    expect(await rows(page)).toEqual([RESULTS[0], SAME])
+    for (const result of [...RESULTS.slice(1), RESULTS[0]]) {
+      await wordLink(page).hover()
+      await expect.poll(() => rows(page)).toEqual([result, SAME])
+      await pointAway(page)
+      await settled(page)
+      expect(await rows(page)).toEqual([result, SAME])
+    }
+  })
+
+  test('the new result comes one mark after another, from the left', async ({ page }) => {
+    await page.goto('/glossary')
+    await page.evaluate(() => {
+      const hold = () => {
+        const running = document.getAnimations()
+        if (!running.length) return requestAnimationFrame(hold)
+        for (const animation of running) {
+          animation.pause()
+          animation.currentTime = 200
+        }
+        document.documentElement.dataset.held = ''
+      }
+      document.addEventListener('pointerover', hold, { once: true })
+    })
     await wordLink(page).hover()
-    await expect(picture).toHaveCSS('opacity', '0.7')
+    await expect(page.locator('html[data-held]')).toBeAttached()
+    const newMarks = await picture(page).locator('svg').evaluateAll((drawings) =>
+      drawings.map((drawing) => {
+        const [, cross, check] = [...drawing.children].map((part) => Number(getComputedStyle(part).opacity))
+        return { cross, check }
+      }),
+    )
+    const [second, third, last] = [newMarks[1].cross, newMarks[2].check, newMarks[4].check]
+    expect(second).toBeGreaterThan(third)
+    expect(third).toBeGreaterThan(last)
+    expect(last).toBe(0)
+  })
+
+  test('moving the mouse in and out quickly leaves no mark stuck', async ({ page }) => {
+    await page.goto('/glossary')
+    const { x, y, width, height } = await boxOf(picture(page))
+    for (let visit = 0; visit < 7; visit++) {
+      await page.mouse.move(x + width / 2, y + height / 2)
+      await page.waitForTimeout(40)
+      await pointAway(page)
+    }
+    await settled(page)
+    expect(await rows(page)).toEqual([RESULTS[7 % 4], SAME])
+  })
+
+  test('the picture fades to 70% on a press, not under the mouse', async ({ page }) => {
+    await page.goto('/glossary')
+    await wordLink(page).hover()
+    await expect.poll(() => rows(page)).toEqual([RESULTS[1], SAME])
+    await settled(page)
+    await expect(picture(page)).toHaveCSS('opacity', '1')
+    await page.mouse.down()
+    await expect(picture(page)).toHaveCSS('opacity', '0.7')
+  })
+
+  test('with reduced motion, the marks change at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/glossary')
+    await wordLink(page).hover()
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+    expect(await rows(page)).toEqual([RESULTS[1], SAME])
+  })
+
+  test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+    test('a tap opens the word and does not run the picture', async ({ page }) => {
+      await page.goto('/glossary')
+      const keepOpen = (event: Event) => {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+      }
+      await page.evaluate(`window.addEventListener('click', ${keepOpen}, { capture: true, once: true })`)
+      await wordLink(page).tap()
+      await settled(page)
+      expect(await rows(page)).toEqual([RESULTS[0], SAME])
+      await wordLink(page).tap()
+      await expectPage(page, 'word')
+    })
+  })
+
+  test('a word without a picture keeps an empty frame', async ({ page }) => {
+    await page.goto('/tests/worst/')
+    await glossaryLink(page).click()
+    const empty = page.getByRole('link', { name: /^AX/ }).locator('> span').first()
+    await expect(empty).toBeEmpty()
+    await expect(empty).toHaveCSS('border-style', 'dashed')
   })
 })
 
@@ -600,6 +899,20 @@ test.describe('approved screenshots', () => {
   ] as const
 
   for (const scheme of ['dark', 'light'] as const) {
+    test(`the hover on Deterministic in ${scheme} mode matches the design`, async ({ browser }, info) => {
+      const page = await openLike(browser, scheme, 'desktop', heights.desktop)
+      await page.goto('/glossary')
+      await wordLink(page).hover()
+      await page.waitForFunction(() => document.getAnimations().length > 0)
+      await settled(page)
+      const file = `deterministic/${scheme}/glossary-hover-desktop`
+      const shot = info.outputPath(`glossary-hover-${scheme}.png`)
+      expect(await differs(page, file, shot)).toBeLessThan(ALLOWED_SHARE)
+      const picture = wordLink(page).locator('> span').first()
+      expect(await differs(page, file, shot, { area: await boxOf(picture) })).toBeLessThan(ALLOWED_SHARE_OF_PART)
+      await page.context().close()
+    })
+
     for (const size of ['desktop', 'tablet', 'mobile'] as const) {
       for (const { state, words } of walls) {
         test(`${state} in ${scheme} mode at ${WIDTHS[size]}px matches the design`, async ({ browser }, info) => {

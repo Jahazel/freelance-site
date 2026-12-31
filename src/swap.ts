@@ -11,10 +11,14 @@ function uncoverCorner(page: HTMLElement) {
   page.style.clipPath = `path(evenodd, "${screen}M${hole.left - left + hole.height / 2} ${hole.top - top - lineAround}h${straight}${end(1)}${end(-1)}Z")`
 }
 
-let latest: { transition: ViewTransition; leaving: string } | null = null
+/** The browser keeps the page's opacity in its picture of the page. */
+let latest: { transition: ViewTransition; leaving: string; opacityWhenLeft: number } | null = null
 
-const FADE_OUT = 320
+export const FADE_IN = 450
+export const FADE_OUT = 320
 const groupOf = (part: string) => `::view-transition-group(project-${part})`
+
+const pageOpacity = () => Number(getComputedStyle(document.querySelector('[data-page]')!).opacity)
 
 export type Midway = { places: Map<string, string>; opacity: number; delay: number }
 
@@ -24,13 +28,12 @@ const gliding = () =>
 /** Where the running page change has come to. Only a change back to the page it left continues from there. */
 export function midway(next: string): Midway {
   const at = (pseudo?: string) => getComputedStyle(document.documentElement, pseudo)
-  const shown = Number(getComputedStyle(document.querySelector('[data-page]')!).opacity)
-  const turnsBack = latest?.leaving === next
+  const left = latest?.leaving === next ? latest : null
   return {
-    places: new Map(turnsBack ? ['title', 'date'].map(groupOf).map((group) => [group, at(group).transform]) : []),
+    places: new Map(left ? ['title', 'date'].map(groupOf).map((group) => [group, at(group).transform]) : []),
     // A new page starts at 1%, because Chrome does not draw the gliding title inside a page at 0%.
-    opacity: turnsBack ? Math.max(0.01, Number(at('::view-transition-old(project-page)').opacity)) : 0.01,
-    delay: gliding() ? FADE_OUT * shown : 0,
+    opacity: left ? Math.max(0.01, left.opacityWhenLeft * Number(at('::view-transition-old(project-page)').opacity)) : 0.01,
+    delay: gliding() ? FADE_OUT * pageOpacity() : 0,
   }
 }
 
@@ -68,11 +71,12 @@ export function swap(change: () => void, { leaving, from, oldParts, newParts }: 
     page.style.viewTransitionName = 'project-page'
     uncoverCorner(page)
   }
+  const opacityWhenLeft = pageOpacity()
   const mine = document.startViewTransition(() => {
     change()
     name(newParts())
   })
-  latest = { transition: mine, leaving }
+  latest = { transition: mine, leaving, opacityWhenLeft }
   mine.ready.then(
     () => {
       for (const { effect } of document.getAnimations()) {

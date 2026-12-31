@@ -17,4 +17,4 @@ Stack: React, TypeScript, Vite, and Tailwind CSS.
 
 ## Add a word to the glossary
 
-Add it to `TERMS` in `src/glossary/terms.ts`. The build makes its page at `/glossary/<slug>`, with its own title and description.
+Add it to `TERMS` in `src/glossary/terms.ts`. The build makes its page at `/glossary/<slug>`, with its own title and description. `wallPicture` names its picture on the glossary, from `src/glossary/WallPicture.tsx`. Without one, the word has an empty frame.

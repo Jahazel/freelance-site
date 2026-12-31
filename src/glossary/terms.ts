@@ -1,4 +1,5 @@
 export type PictureName = 'answers' | 'bug' | 'commits' | 'steps'
+export type WallPictureName = 'runs'
 
 export type Topic = {
   id: string
@@ -21,8 +22,7 @@ export type Term = {
   name: string
   /** Shown on the wall, at the top of the word's page, and in a share preview. */
   meaning: string
-  /** The picture on the wall: rows of checks (true) and crosses (false). Without one, the tile is an empty frame. */
-  marks?: boolean[][]
+  wallPicture?: WallPictureName
   topics: Topic[]
   prompts: Prompt[]
 }
@@ -34,10 +34,7 @@ export const TERMS: Term[] = [
     slug: 'deterministic',
     name: 'Deterministic',
     meaning: 'When the same input always gives the same result.',
-    marks: [
-      [true, true, false, true, false],
-      [true, true, true, true, true],
-    ],
+    wallPicture: 'runs',
     topics: [
       {
         id: 'same',
