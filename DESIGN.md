@@ -65,6 +65,9 @@ Full detail for the first design: [brief](docs/design/research/portfolio/brief.m
 - **Every text link uses the same hover effect: its grey line leaves to the right.** Never give one link its own effect.
   Why: the owner wants everything on the site to be consistent.
   <!-- 2026-12-23: "I like the handoff one"; "I want to keep everything in this website consistent" -->
+- **Keyboard focus shows a 2 px underline on text links and a 1 px ring on everything else. Both use the text color and appear with no motion.** A glossary word has the underline on its name, and a slider has the ring on its handle.
+  Why: *inferred, approved by the owner:* a box around a link touches the words beside it and looks messy.
+  <!-- 2026-12-30: "it does the underline on the ones with links and then has the ring for the other ones. Can we do that?", about shedsgns.me; "I approve Mixed" -->
 - **Every icon button has the same 1.1 px line and one small size that never changes. It has no circle until the visitor points at it or presses it. Then a circle draws itself around the icon.** A link to another site has only words, with no arrow.
   Why: the same kind of button had three looks, and the site did not feel like one design.
   <!-- 2026-12-29: "I feel like the website isn't coherent"; "remove the circle around it and have it so that when you hover, the circle animation appears"; "remove the arrow where it says visit the site". This replaces the ring rule of 2026-12-23. -->
