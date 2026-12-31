@@ -19,8 +19,8 @@ const visibleAnswers = (page: Page) =>
     )
 const centered = (control: Locator) => control.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
 
-const NAME = 'Move the rule into code'
-const TEXT = 'Make formatting deterministic. Take the rule out of AGENTS.md and put it in a commit hook.'
+const NAME = 'Clean up AGENTS.md'
+const TEXT = 'Audit every rule in AGENTS.md. If the code already shows it, delete it. If a script could check it, make it deterministic with a lint rule, a test, or a commit hook. Break the rule once to prove the check fails, then delete the text. Keep only the rules that need judgment. Finish with a table: rule, what you did, why.'
 
 async function openWorst(page: Page, name: string) {
   await page.goto('/tests/worst/')
@@ -220,7 +220,7 @@ test.describe('prompts', () => {
     await expect(row.getByText('[copied]')).toHaveCSS('opacity', '1')
     await expect(row.getByText('[copy]')).toHaveCSS('opacity', '0')
     await expect(row.getByRole('status')).toHaveText('Copied')
-    await expect(prompt(page, 'Split the skill').getByRole('status')).toBeEmpty()
+    await expect(prompt(page, 'Hunt down flaky tests').getByRole('status')).toBeEmpty()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(TEXT)
     await expect(row.getByText('[copied]')).toHaveCSS('opacity', '0')
     await expect(row.getByRole('status')).toBeEmpty()
@@ -249,7 +249,7 @@ test.describe('prompts', () => {
       await page.addStyleTag({ content: `html { font-size: ${text} !important }` })
       const row = prompt(page, NAME)
       const [name, asks, words, copy] = await Promise.all(
-        [row.getByRole('heading'), row.getByText(/^Stop relying/), row.getByText(TEXT, { exact: true }), copyOf(page, NAME)].map(boxOf),
+        [row.getByRole('heading'), row.getByText(/^The agent can miss/), row.getByText(TEXT, { exact: true }), copyOf(page, NAME)].map(boxOf),
       )
       if (isWide) {
         expect(words.x).toBeGreaterThan(asks.x + asks.width)
