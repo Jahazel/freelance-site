@@ -253,7 +253,7 @@ test.describe('prompts', () => {
       )
       if (isWide) {
         expect(words.x).toBeGreaterThan(asks.x + asks.width)
-        expect(words.y).toBe(name.y)
+        expect(Math.abs(words.y - name.y)).toBeLessThanOrEqual(2)
         expect(copy.x).toBeGreaterThanOrEqual(words.x + words.width)
       } else {
         expect(words.x).toBe(name.x)
@@ -261,6 +261,108 @@ test.describe('prompts', () => {
         expect(copy.y).toBeLessThan(name.y + name.height)
         expect(copy.y + copy.height).toBeLessThanOrEqual(words.y)
       }
+    })
+  }
+})
+
+test.describe('the table of prompts', () => {
+  const measure = (page: Page) =>
+    page.evaluate(() => {
+      const table = document.querySelector('#prompts ul')!.getBoundingClientRect()
+      const article = document.querySelector('article')!.getBoundingClientRect()
+      const rail = document.querySelector('[data-lines]')?.getBoundingClientRect()
+      return {
+        left: table.left,
+        right: table.right,
+        width: table.width,
+        offCenter: Math.abs(table.left + table.right - article.left - article.right) / 2,
+        toLines: rail?.width ? rail.left - table.right : null,
+        visible: document.body.getBoundingClientRect().width,
+        scrolls: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }
+    })
+
+  for (const [width, side] of [
+    [320, 24],
+    [390, 24],
+    [768, 32],
+  ] as const) {
+    test(`at ${width}px it fills the page up to the side margins @webkit`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/glossary/deterministic')
+      await page.waitForFunction(() => document.getAnimations().length === 0)
+      const { left, right, visible, offCenter, scrolls } = await measure(page)
+      expect(left).toBeCloseTo(side, 1)
+      expect(visible - right).toBeCloseTo(side, 1)
+      expect(offCenter).toBeLessThanOrEqual(0.1)
+      expect(scrolls).toBeLessThanOrEqual(0)
+    })
+  }
+
+  for (const [width, atLeast] of [
+    [1024, 800],
+    [1440, 960],
+    [2560, 960],
+  ] as const) {
+    test(`at ${width}px it is centered, at least ${atLeast}px wide, and clear of the section lines @webkit`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/glossary/deterministic')
+      await page.waitForFunction(() => document.getAnimations().length === 0)
+      const { width: wide, toLines, offCenter, scrolls } = await measure(page)
+      expect(wide).toBeGreaterThanOrEqual(atLeast)
+      expect(wide).toBeLessThanOrEqual(960)
+      expect(toLines).toBeGreaterThanOrEqual(24)
+      expect(offCenter).toBeLessThanOrEqual(0.1)
+      expect(scrolls).toBeLessThanOrEqual(0)
+    })
+  }
+
+  test('at 1440px the explanation is 15.3rem wide, and the prompt gets the rest', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/glossary/deterministic')
+    const row = prompt(page, NAME)
+    const [explanation, whole] = [await boxOf(row.getByText(/^The agent can miss/)), await boxOf(row)]
+    expect(explanation.width).toBeCloseTo(15.3 * 16, 0)
+    expect((await boxOf(copyOf(page, NAME))).x - explanation.x - explanation.width).toBeGreaterThan(whole.width / 2)
+  })
+
+  for (const width of [390, 768, 1440]) {
+    test(`at ${width}px the name, the prompt, [copy], and [copied] share one baseline @webkit`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/glossary/deterministic')
+      await page.evaluate(() => document.fonts.ready)
+      const baselines = (row: Locator) =>
+        row.evaluate((element, isBelow) => {
+          const baselineOf = (part: Element) => {
+            const mark = document.createElement('span')
+            mark.style.display = 'inline-block'
+            part.prepend(mark)
+            const { bottom } = mark.getBoundingClientRect()
+            mark.remove()
+            return Math.round(bottom * 100) / 100
+          }
+          const parts = [element.querySelector('h3')!, ...element.querySelectorAll('[data-shown]'), ...(isBelow ? [] : [element.querySelector('p.font-mono')!])]
+          return parts.map(baselineOf)
+        }, width < 768)
+      const rows = await page.locator('#prompts li').all()
+      expect(rows).toHaveLength(3)
+      for (const row of rows) {
+        const found = await baselines(row)
+        expect(found).toHaveLength(width < 768 ? 3 : 4)
+        expect(new Set(found).size, found.join(', ')).toBe(1)
+      }
+    })
+  }
+
+  for (const width of [390, 768, 1440]) {
+    test(`at ${width}px every [copy] ends at the right edge, also beside a very short prompt @webkit`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await openWorst(page, 'Retrieval-augmented generation (RAG)')
+      await page.waitForFunction(() => document.getAnimations().length === 0)
+      const { right } = await measure(page)
+      const ends = await page.locator('#prompts [data-shown="true"]').evaluateAll((all) => all.map((part) => part.getBoundingClientRect().right))
+      expect(ends).toHaveLength(2)
+      for (const end of ends) expect(end).toBeCloseTo(right, 0)
     })
   }
 })
@@ -273,7 +375,7 @@ test.describe('one column', () => {
         return [left, right].map((edge) => Math.round(edge * 10) / 10)
       }),
     )
-  const PARTS = 'article > p, article section > h2, article section > div > p, article figure > div, #prompts ul'
+  const PARTS = 'article > p, article section:not(#prompts) > h2, article section > div > p, article figure > div'
 
   for (const [width, text, isFull] of [
     [320, '100%', false],
@@ -283,7 +385,7 @@ test.describe('one column', () => {
     [1440, '100%', true],
     [2560, '100%', true],
   ] as const) {
-    test(`at ${width}px with ${text} text, text, pictures, and prompts have the same edges in the middle`, async ({ page }) => {
+    test(`at ${width}px with ${text} text, text and pictures have the same edges in the middle`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       for (const word of ['Deterministic', 'Retrieval-augmented generation (RAG)']) {
         if (word === 'Deterministic') await page.goto('/glossary/deterministic')
