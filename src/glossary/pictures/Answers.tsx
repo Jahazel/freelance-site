@@ -37,9 +37,9 @@ export function Answers() {
       <button
         type="button"
         onClick={() => setAsked(isDone ? 1 : asked + 1)}
-        className="relative cursor-pointer rounded-full bg-raised px-4 py-tight text-quiet transition-colors duration-300 ease-[ease] select-none before:absolute before:-inset-2 hover:text-ink focus-visible:rounded-full active:text-ink active:duration-100"
+        className="group/ask relative cursor-pointer rounded-full bg-raised px-4 py-tight text-quiet transition-[color] duration-300 ease-[ease] select-none before:absolute before:-inset-2 hover:text-ink focus-visible:rounded-full active:text-ink active:duration-100"
       >
-        {isDone ? 'Start over' : 'Ask again'}
+        <span className="group-focus-visible/ask:text-ink">{isDone ? 'Start over' : 'Ask again'}</span>
       </button>
     </div>
   )

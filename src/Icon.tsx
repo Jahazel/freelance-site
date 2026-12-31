@@ -27,7 +27,7 @@ export function Icon({ kind }: { kind: 'back' | 'up' | 'home' | 'light' | 'dark'
     <svg
       aria-hidden="true"
       viewBox="0 0 22 22"
-      className={`relative block size-[calc(22em/14)] shrink-0 ${kind === 'up' ? 'rotate-90' : ''}`}
+      className={`relative block size-[calc(22em/14)] shrink-0 group-focus-visible/act:text-ink group-has-[button:focus-visible]/act:text-ink ${kind === 'up' ? 'rotate-90' : ''}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.1"

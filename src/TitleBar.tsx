@@ -41,7 +41,7 @@ export function TitleBar({ title, onBack, hasDate = false }: Props) {
             type="button"
             aria-label="Back"
             onClick={onBack}
-            className="absolute -inset-x-4 -inset-y-[11px] cursor-pointer rounded-full focus-visible:rounded-full focus-visible:-outline-offset-2"
+            className="absolute -inset-x-4 -inset-y-[11px] cursor-pointer rounded-full focus-visible:rounded-full focus-visible:-outline-offset-1"
           />
         </div>
       </div>

@@ -310,7 +310,7 @@ test.describe('layout', () => {
     await expect(page.getByText('1 contribution on GitHub in the past year')).toBeVisible()
   })
 
-  test('keyboard focus shows a clear outline', async ({ page }) => {
+  test('keyboard focus on a link shows no box, only an outline for high contrast', async ({ page }) => {
     await page.goto('/')
     const first = page.getByRole('link', { name: 'Pomona College' })
     await expect(first).toBeVisible()
@@ -318,7 +318,8 @@ test.describe('layout', () => {
     await page.keyboard.press('Tab')
     await expect(first).toBeFocused()
     await expect(first).toHaveCSS('outline-style', 'solid')
-    await expect(first).toHaveCSS('outline-width', '2px')
+    await expect(first).toHaveCSS('outline-width', '1px')
+    await expect(first).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)')
   })
 })
 

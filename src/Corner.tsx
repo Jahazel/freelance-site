@@ -8,7 +8,7 @@ import { useScrolled } from './useScrolled'
 type Props = ThemeProps & { home: { href: string; onOpen: () => void }; hasHome: boolean; enters: boolean; delay: number }
 
 const BUTTON =
-  'group/act relative block cursor-pointer text-quiet transition-colors duration-450 ease-[ease] select-none before:absolute before:-inset-y-[11px] hover:text-ink focus-visible:rounded-full active:text-ink active:duration-100'
+  'group/act relative block cursor-pointer text-quiet transition-[color] duration-450 ease-[ease] select-none before:absolute before:-inset-y-[11px] hover:text-ink focus-visible:rounded-full active:text-ink active:duration-100'
 
 export function Corner({ theme, toggle, home, hasHome, enters, delay }: Props) {
   const scrolled = useScrolled()
