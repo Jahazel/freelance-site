@@ -323,7 +323,7 @@ test.describe('approved screenshots', () => {
             await page.evaluate((top) => scrollTo(0, top), scroll)
             await page.waitForTimeout(PILL_MOTION_MS)
           }
-          const file = `${scheme}/${state}-${size}`
+          const file = `glossary/${scheme}/${state}-${size}`
           const shot = info.outputPath(`${state}-${scheme}-${size}.png`)
           expect(await differs(page, file, shot)).toBeLessThan(ALLOWED_SHARE)
           if (state === 'project')

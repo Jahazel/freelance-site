@@ -37,10 +37,10 @@ Back returns to the same place on the page. If the word's tile is off the screen
 | Another word on the wall | The mouse comes over the word | The word's own picture shows its meaning, and turns back when the mouse leaves. Parts take turns on the way in only. | Moves 600 ms, `--ease-glide`. Fades 300 ms, `ease`, 90 to 160 ms apart. | Changes at once |
 | Answers of the calculator and the model | Ask again | The next dot fades out as its answer fades in and grows from 75% | 300 ms, `--ease-out` | Changes at once |
 | Ask again | Hover with a mouse, or press | Grey to the main text color | 300 ms on hover, 100 ms on a press | Same, no movement |
-| Marks in the pictures | The slider or picker changes them | One mark fades out as the next fades in and grows from 75% | 300 ms, `--ease-out` | Changes at once |
+| Marks in the pictures | The slider changes them | One mark fades out as the next fades in and grows from 75% | 300 ms, `--ease-out` | Changes at once |
 | Slider | Drag, tap, or arrow keys | The handle follows the finger directly | None | Same |
-| Rule picker, and the bug switch | Click, tap, or keyboard | The pill or the knob slides to its new place | 300 ms, `--ease-glide` | Changes at once |
-| Text of the picker and the switch | Hover with a mouse, or press | Grey to the main text color | 300 ms on hover, 100 ms on a press | Same, no movement |
+| Bug switch | Click, tap, or keyboard | The knob slides to its new place | 300 ms, `--ease-glide` | Changes at once |
+| Text of the switch | Hover with a mouse, or press | Grey to the main text color | 300 ms on hover, 100 ms on a press | Same, no movement |
 | `[copy]` | Hover, press, copied | The same as the site's Copy button: color, a press to 97%, and a fade to `[copied]` for 2 seconds | 150 ms, `--ease-out` | Same, no shrink |
 
 Text links do not change. The portfolio motion spec covers them. Its rows for the Back title and Back arrow are replaced by the two rows above, on every page: the arrow keeps one size, and it has no ring at rest. Its row for the "Visit the site" arrow is removed, because the link has no arrow now. The grey line under the words still leaves to the right.

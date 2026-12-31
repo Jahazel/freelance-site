@@ -9,10 +9,10 @@ export const ALLOWED_SHARE = 0.01
 const pngWidth = (png: Buffer) => png.readUInt32BE(16)
 const pngHeight = (png: Buffer) => png.readUInt32BE(20)
 
-const design = (file: string) => readFileSync(new URL(`../docs/design/glossary/${file}.png`, import.meta.url))
+const design = (file: string) => readFileSync(new URL(`../docs/design/${file}.png`, import.meta.url))
 
 export async function openLike(browser: Browser, scheme: 'dark' | 'light', size: Size, height: number) {
-  const scale = pngWidth(design(`${scheme}/home-${size}`)) / WIDTHS[size]
+  const scale = pngWidth(design(`glossary/${scheme}/home-${size}`)) / WIDTHS[size]
   const context = await browser.newContext({
     viewport: { width: WIDTHS[size], height },
     deviceScaleFactor: scale,
