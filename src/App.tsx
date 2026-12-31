@@ -36,6 +36,7 @@ export function App({ content, weeks, base = '/' }: Props) {
         home={{ href: site.home.path, onOpen: goHome }}
         hasHome={!isHome && page.parent !== site.home}
         enters={!arrival && isHome}
+        delay={arrival?.from.delay ?? 0}
       />
       <main
         className={`mx-auto max-w-[calc(820px+2*var(--spacing-side))] px-[max(var(--spacing-side),env(safe-area-inset-left),env(safe-area-inset-right))] pt-[max(var(--spacing-page),calc(env(safe-area-inset-top)+var(--spacing-section)))] text-sm leading-[calc(22/14)] tracking-[-0.005em] ${isHome ? 'pb-section' : 'pb-end'}`}
