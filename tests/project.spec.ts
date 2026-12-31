@@ -17,7 +17,7 @@ async function expectProjectPage(page: Page) {
 async function expectHomePage(page: Page) {
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('heading', { name: 'Work' })).toBeVisible()
-  await expect(page).toHaveTitle('Jahazel Sanchez, web developer')
+  await expect(page).toHaveTitle('Jahazel Sanchez')
   await expect(description(page)).toHaveAttribute(
     'content',
     'The personal site of Jahazel Sanchez, a web developer: work, and notes on what I learn.',
