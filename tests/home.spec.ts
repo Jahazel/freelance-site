@@ -27,7 +27,7 @@ async function squareAt(page: Page, week: number, day: number) {
 test.describe('text and links', () => {
   test('the page says exactly what the prototype says', async ({ page }) => {
     await page.goto('/')
-    await expect(page).toHaveTitle('Jahazel Sanchez, web developer')
+    await expect(page).toHaveTitle('Jahazel Sanchez')
     const text = (await page.getByRole('main').textContent())!.replace(/\s+/g, ' ')
     expect(text).toBe(
       [
