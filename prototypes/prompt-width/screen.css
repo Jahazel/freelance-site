@@ -1,0 +1,45 @@
+@import '../../src/index.css';
+
+/*
+ * The prompt and [copy] are 13 px beside a 14 px name, and Chrome and Safari round that difference in their own way.
+ * An empty 14 px letter puts all three on the same baseline in both.
+ */
+#prompts li > div:last-child::before,
+#prompts li button::after {
+  content: '\200b';
+  width: 0;
+  font: 400 0.875rem / calc(22 / 14) var(--font-sans);
+}
+#prompts li > div:last-child {
+  align-items: baseline;
+  &::before {
+    margin-right: calc(-1 * var(--spacing-part));
+  }
+  > p {
+    flex: 1;
+  }
+}
+#prompts li button {
+  align-items: baseline;
+  &::after {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (width >= 48rem) {
+  #prompts {
+    /* The widest table that keeps the page's side margin. From 1024 px, it also stays clear of the section lines. */
+    --margin: var(--spacing-side);
+    --width: min(960px, 100vw - 2 * var(--margin));
+    width: var(--width);
+    margin-left: calc((100% - var(--width)) / 2);
+  }
+  #prompts li {
+    grid-template-columns: 15.3rem minmax(0, 1fr);
+  }
+}
+@media (width >= 64rem) {
+  #prompts {
+    --margin: calc(var(--spacing-side) + 2rem + var(--spacing-group));
+  }
+}
