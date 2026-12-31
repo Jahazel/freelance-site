@@ -308,6 +308,7 @@ test.describe('the table of prompts', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/glossary/deterministic')
       await page.waitForFunction(() => document.getAnimations().length === 0)
+      await expect(page.locator('[data-lines]')).toBeVisible()
       const { width: wide, toLines, offCenter, scrolls } = await measure(page)
       expect(wide).toBeGreaterThanOrEqual(atLeast)
       expect(wide).toBeLessThanOrEqual(960)
