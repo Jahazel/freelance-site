@@ -1,0 +1,67 @@
+@import '../../src/index.css';
+
+/*
+ * Text links get a thicker underline. Buttons, icons, and the activity squares get a thin ring.
+ * Keyboard focus never animates. A transparent outline still shows in the high contrast mode of Windows.
+ * The page title takes focus from code, not from the visitor, so it has no mark.
+ */
+#root {
+  :focus-visible:not(h1) {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .link:focus-visible,
+  .range:focus-visible,
+  a:has(> [data-glide='title']):focus-visible,
+  button:has(> [data-shown]):focus-visible {
+    outline-color: transparent;
+  }
+
+  .link:focus-visible .link-text {
+    background-image: linear-gradient(var(--color-ink) 0 0);
+    background-size: 100% 2px;
+    background-position: 100% calc(100% - 1px);
+    transition: none;
+  }
+  /* A glossary tile is one big link, so its name carries the mark. */
+  a:focus-visible > [data-glide='title'] {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+
+  button:focus-visible,
+  button:focus-visible > .text-quiet,
+  .group\/act:focus-visible,
+  .group\/act:has(> button:focus-visible) > span {
+    color: var(--color-ink);
+    transition: none;
+  }
+  button:not(.rounded-full, .group\/act):focus-visible {
+    border-radius: 5px;
+  }
+  /* The copy button is as wide as "Copied", so the ring goes on the word that shows. */
+  button:focus-visible > [data-shown='true'] {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  /* Back is as large as its pill, so its ring sits on the edge of the pill. */
+  .group\/act > button:focus-visible {
+    outline-offset: -1px;
+  }
+  [role='group']:focus-visible {
+    outline-offset: 5px;
+  }
+
+  /* The slider marks its handle, because a ring around the whole track is heavy. */
+  .range:focus-visible {
+    &::-webkit-slider-thumb {
+      background: var(--color-ink);
+      box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 4px var(--color-ink);
+    }
+    &::-moz-range-thumb {
+      background: var(--color-ink);
+      box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 4px var(--color-ink);
+    }
+  }
+}
