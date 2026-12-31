@@ -41,9 +41,10 @@ export function Corner({ theme, toggle, home, hasHome, enters, delay }: Props) {
             : '-left-[11px] [transition:opacity_300ms_ease,left_var(--duration)_var(--ease-glide)]'
         } ${scrolled ? '' : 'opacity-0'}`}
       />
+      {/* Home hangs outside this box, and during a page change Chrome draws it there only as its own layer. */}
       <div
         ref={house}
-        className={`absolute right-full mr-tight still:transition-none ${
+        className={`absolute right-full mr-tight will-change-transform still:transition-none ${
           hasHome
             ? '[transition:opacity_var(--duration)_ease_var(--delay)]'
             : 'invisible opacity-0 [transition:opacity_var(--duration)_ease,visibility_0s_var(--duration)]'

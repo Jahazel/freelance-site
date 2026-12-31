@@ -11,6 +11,7 @@ const drillmapLink = (page: Page) => page.getByRole('link', { name: 'DrillMap', 
 const scrollTop = (page: Page) => page.evaluate(() => scrollY)
 const scrollPage = (page: Page, top: number) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top)
 const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().length === 0)
+type Area = { x: number; y: number; width: number; height: number }
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!
 const clickWithoutScrolling = (locator: Locator) => locator.evaluate((element) => (element as HTMLElement).click())
 
@@ -569,6 +570,64 @@ test.describe('page change', () => {
       near(now.home, now.oldPage)
     }
     near((await opacities(page)).home, 0)
+  })
+
+  /** The brightest pixel, from 0 to 255. Styles can say that a part is visible while Chrome does not draw it. */
+  const drawnBrightness = async (page: Page, area: Area) => {
+    const png = (await page.screenshot({ clip: area })).toString('base64')
+    return page.evaluate(async (png) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${png}`
+      await image.decode()
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      return Math.max(...context.getImageData(0, 0, image.width, image.height).data.filter((_, at) => at % 4 === 0))
+    }, png)
+  }
+
+  for (const width of [1440, 390]) {
+    test(`Home is drawn during the whole page change at ${width}px`, async ({ page }) => {
+      const PAPER = 14
+      const ICON = 125
+      await page.setViewportSize({ width, height: 700 })
+      await page.goto('/glossary')
+      await pauseChanges(page, 0)
+      const drawn = async () => (await drawnBrightness(page, await boxOf(homeButton(page))) - PAPER) / (ICON - PAPER)
+      await clickWithoutScrolling(wordLink(page))
+      await paused(page, 1)
+      for (const ms of [450, 550]) {
+        await moveTo(page, ms)
+        expect(Math.abs((await drawn()) - (await opacities(page)).home)).toBeLessThan(0.1)
+      }
+      await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()))
+      await settled(page)
+      expect(await drawn()).toBeGreaterThan(0.95)
+      await clickWithoutScrolling(back(page))
+      await paused(page, 2)
+      await moveTo(page, 80)
+      const { home } = await opacities(page)
+      expect(home).toBeGreaterThan(0.3)
+      expect(Math.abs((await drawn()) - home)).toBeLessThan(0.1)
+    })
+  }
+
+  test('on a phone, the background of Home and the switch is drawn while a word closes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 400 })
+    await page.goto('/glossary')
+    await scrollPage(page, 60)
+    await clickWithoutScrolling(wordLink(page))
+    await settled(page)
+    await scrollPage(page, 90)
+    await page.waitForTimeout(100)
+    await settled(page)
+    const { x, y, height } = await boxOf(page.locator('[data-above-page]'))
+    const besideHome = { x: x + 6, y: y + height / 2 - 2, width: 3, height: 4 }
+    const PILL = 22
+    expect(await drawnBrightness(page, besideHome)).toBe(PILL)
+    await pauseChanges(page, 0)
+    await clickWithoutScrolling(back(page))
+    await paused(page, 1)
+    expect(await drawnBrightness(page, besideHome)).toBe(PILL)
   })
 
   test('Home turns around from where it is, each time, and stays with its page', async ({ page }) => {
