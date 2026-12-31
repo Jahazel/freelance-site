@@ -18,11 +18,9 @@ export function Bug() {
         role="switch"
         aria-checked={fixed}
         onClick={() => setFixed(!fixed)}
-        className="group/switch relative flex cursor-pointer items-center gap-x-label select-none before:absolute before:-inset-3"
+        className="group/switch relative flex cursor-pointer items-center gap-x-label text-quiet transition-[color] duration-300 ease-[ease] select-none before:absolute before:-inset-3 hover:text-ink focus-visible:rounded-[5px] active:text-ink active:duration-100"
       >
-        <span className="text-quiet transition-colors duration-300 ease-[ease] group-hover/switch:text-ink group-active/switch:text-ink group-active/switch:duration-100">
-          Fix the bug
-        </span>
+        <span className="group-focus-visible/switch:text-ink">Fix the bug</span>
         <span className={`h-5 w-9 rounded-full p-0.5 transition-colors duration-300 ease-[ease] still:transition-none ${fixed ? 'bg-ink' : 'bg-ring'}`}>
           <span
             className={`block size-4 rounded-full bg-paper transition-[translate] duration-300 ease-glide still:transition-none ${fixed ? 'translate-x-4' : ''}`}

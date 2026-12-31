@@ -159,6 +159,7 @@ test.describe('light and dark switch', () => {
       await page.keyboard.press('Tab')
       await expect(theSwitch(page)).toBeFocused()
       await expect(theSwitch(page)).toHaveCSS('outline-style', 'solid')
+      await expect(theSwitch(page)).toHaveCSS('outline-width', '1px')
       const { width, height } = await boxOf(theSwitch(page))
       expect(width).toBe(height)
       const radius = await theSwitch(page).evaluate((button) => parseFloat(getComputedStyle(button).borderTopLeftRadius))

@@ -55,3 +55,4 @@ None. The mark appears and leaves at once, because a visitor can press Tab many 
 - **Versions, 2026-12-30:** Underline (all marks are lines, and icons show their hover circle), Ring (a thin grey line around everything), Highlight (text and background swap colors), and Now (the 2 px box). The owner asked for a mix of Underline and Ring.
 - **Mixed approved, 2026-12-30:** "I approve Mixed, go ahead".
 - **Checks:** 182 Tab stops with worst-case text in Chromium and WebKit, at 320, 390, 768, and 1440 px. Each showed a mark, none was cut off, and nothing scrolled sideways. Not tested on a real phone or in Firefox.
+- **Prototype deleted:** the site got this mark (#44). The prototype stays in the git history, at `a811510`.

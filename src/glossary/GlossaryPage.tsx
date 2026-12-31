@@ -34,14 +34,14 @@ function Tile({ page: { path, term }, onOpen }: { page: Site['words'][number]; o
   }
   return (
     <div onPointerEnter={countVisit}>
-      <OpenLink href={path} onOpen={onOpen} className="group/tile block select-none [-webkit-touch-callout:none]">
+      <OpenLink href={path} onOpen={onOpen} className="group/tile block outline-transparent select-none [-webkit-touch-callout:none]">
         <span
           aria-hidden="true"
           className={`grid aspect-[4/3] place-items-center rounded-xl p-4 transition-opacity duration-300 ease-[ease] group-active/tile:opacity-70 group-active/tile:duration-100 ${term.wallPicture ? 'bg-raised' : 'border border-dashed border-ring/80'}`}
         >
           {term.wallPicture && <WallPicture name={term.wallPicture} mouseVisits={mouseVisits} />}
         </span>
-        <span data-glide="title" className="mt-label block w-fit font-semibold wrap-anywhere">
+        <span data-glide="title" className="mt-label block w-fit font-semibold wrap-anywhere decoration-2 underline-offset-4 group-focus-visible/tile:underline">
           {term.name}
         </span>
         <span className="mt-tight line-clamp-5 text-pretty wrap-anywhere text-quiet">{term.meaning}</span>

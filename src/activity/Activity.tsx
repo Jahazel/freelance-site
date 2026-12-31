@@ -114,7 +114,7 @@ function Grid({ weeks, fills, theme }: { weeks: Week[]; fills: boolean; theme: T
       role="group"
       tabIndex={0}
       aria-label="GitHub contributions by day. Use the arrow keys to read each day."
-      className="@container relative touch-pan-y select-none [--weeks:var(--phone)] sm:[--weeks:var(--all)]"
+      className="@container relative touch-pan-y outline-offset-5 select-none [--weeks:var(--phone)] sm:[--weeks:var(--all)]"
       style={{ '--all': weeks.length, '--phone': Math.min(weeks.length, PHONE_WEEKS) } as CSSProperties}
       onPointerMove={onPointer}
       onPointerDown={onPointer}

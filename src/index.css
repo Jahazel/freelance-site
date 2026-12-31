@@ -87,25 +87,35 @@
     touch-action: manipulation;
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 1px solid var(--color-ink);
     outline-offset: 3px;
     border-radius: 3px;
   }
 }
 
 @layer components {
+  /* These show another mark. The transparent outline is for the high contrast mode of Windows, which gives it a color. */
+  .link,
+  .range {
+    outline-color: transparent;
+  }
+  .link:focus-visible {
+    --focus-line: linear-gradient(var(--color-ink) 0 0);
+  }
   /* It is a background, not a pseudo-element, so it also follows text that wraps. */
   .link-text {
     padding-bottom: 4px;
-    background: linear-gradient(var(--color-underline) 0 0) 100% calc(100% - 2px) / 100% 1px no-repeat;
+    background:
+      var(--focus-line, none) 0 calc(100% - 1px) / 100% 2px no-repeat,
+      linear-gradient(var(--color-underline) 0 0) 100% calc(100% - 2px) / 100% 1px no-repeat;
     transition: background-size 280ms var(--ease-in-out);
   }
   .link:active .link-text {
-    background-size: 0 1px;
+    background-size: 100% 2px, 0 1px;
   }
   @media (hover: hover) and (pointer: fine) {
     .link:hover .link-text {
-      background-size: 0 1px;
+      background-size: 100% 2px, 0 1px;
     }
   }
   .link-text {
@@ -153,6 +163,14 @@
     }
     &:active::-moz-range-thumb {
       background: var(--color-ink);
+    }
+    &:focus-visible::-webkit-slider-thumb {
+      background: var(--color-ink);
+      box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 4px var(--color-ink);
+    }
+    &:focus-visible::-moz-range-thumb {
+      background: var(--color-ink);
+      box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 4px var(--color-ink);
     }
   }
   /* A larger tap area. It does not move the text, because these links are inline. Logo links set py-0 and use ::before instead. */

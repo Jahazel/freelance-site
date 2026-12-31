@@ -102,6 +102,7 @@ test.describe('pictures', () => {
     await page.keyboard.press('Tab')
     await expect(ask(page)).toBeFocused()
     await expect(ask(page)).toHaveCSS('outline-style', 'solid')
+    await expect(ask(page)).toHaveCSS('outline-width', '1px')
     await page.keyboard.press('Enter')
     await expect.poll(() => visibleAnswers(page)).toEqual([['4', '4', '4'], ['Miso', 'Olive', 'Miso']])
     await page.keyboard.press('Space')
