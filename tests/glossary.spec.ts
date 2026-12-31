@@ -18,7 +18,7 @@ const clickWithoutScrolling = (locator: Locator) => locator.evaluate((element) =
 const PAGES = {
   home: {
     url: /:\d+\/$/,
-    title: 'Jahazel Sanchez, web developer',
+    title: 'Jahazel Sanchez',
     description: 'The personal site of Jahazel Sanchez, a web developer: work, and notes on what I learn.',
     heading: 'I’m Jahazel Sanchez, a web developer.',
   },
